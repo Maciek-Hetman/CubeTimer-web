@@ -9,6 +9,13 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.7.2',
+    date: '2026-12-23',
+    changes: [
+      'Short animations across the app: pages, navigation, dialogs, buttons and switches. They stay off if your device is set to reduce motion.',
+    ],
+  },
+  {
     version: 'v0.7.1',
     date: '2026-12-23',
     changes: [
