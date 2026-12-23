@@ -1,11 +1,15 @@
 import { useMemo } from 'react'
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useSolves } from '../../../contexts/SolvesContext'
 import { effectiveTimeMs } from '../../../domain/models'
 import { formatDuration } from '../../../domain/stats/formatTime'
+import { chartTooltipProps } from '../../../ui/chartTooltip'
+import { scalePx, useUiScale } from '../../../ui/useUiScale'
 
+/** The last 20 times. The only two gridlines are the slowest and the fastest of them. */
 export function RecentTimesChart() {
   const { recentSolves } = useSolves()
+  const uiScale = useUiScale()
   const data = useMemo(
     () =>
       recentSolves
@@ -24,29 +28,34 @@ export function RecentTimesChart() {
     return <p className="muted widget-empty">No times yet</p>
   }
 
+  const times = data.map((point) => point.ms ?? 0)
+  const fastest = Math.min(...times)
+  const slowest = Math.max(...times)
+  // A single time, or equal ones, would otherwise leave the axis without a height.
+  const margin = fastest === slowest ? 500 : 0
+
   return (
-    <div style={{ width: '100%', height: '9rem' }}>
+    <div className="widget-chart">
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 8, right: 0, bottom: 8, left: 0 }}>
+        <LineChart data={data} margin={{ top: 8, right: 4, bottom: 8, left: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey="index" hide />
           <YAxis
-            hide
-            domain={[
-              (dataMin: number) => dataMin - 500,
-              (dataMax: number) => dataMax + 500,
-            ]}
+            orientation="right"
+            domain={[fastest - margin, slowest + margin]}
+            ticks={fastest === slowest ? [fastest] : [fastest, slowest]}
+            interval={0}
+            tickFormatter={(value) => formatDuration(Number(value))}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: 'var(--text-muted)', fontSize: scalePx(12, uiScale) }}
+            width={scalePx(slowest >= 60_000 ? 52 : 40, uiScale)}
           />
           <Tooltip
+            {...chartTooltipProps}
             isAnimationActive={false}
             cursor={{ stroke: 'var(--border)' }}
-            contentStyle={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border-strong)',
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text)',
-            }}
-            itemStyle={{ color: 'var(--text)' }}
-            labelStyle={{ color: 'var(--text-muted)' }}
+            labelFormatter={() => ''}
             formatter={(value) => formatDuration(Number(value))}
           />
           <Line
@@ -56,7 +65,7 @@ export function RecentTimesChart() {
             stroke="var(--text)"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 3, fill: 'var(--text)', stroke: 'none' }}
+            activeDot={{ r: scalePx(4, uiScale), fill: 'var(--text)', stroke: 'none' }}
             isAnimationActive={false}
           />
         </LineChart>

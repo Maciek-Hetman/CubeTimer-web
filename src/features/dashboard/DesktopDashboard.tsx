@@ -23,15 +23,15 @@ export function DesktopDashboard() {
           <h3>Averages</h3>
           <AveragesWidget />
         </div>
-        <div className="widget-grid-item">
+        <div className="widget-grid-item fill">
           <h3>Recent times</h3>
-          <Suspense fallback={<div style={{ height: '9rem' }} />}>
+          <Suspense fallback={<div className="widget-chart" />}>
             <RecentTimesChart />
           </Suspense>
         </div>
-        <div className="widget-grid-item">
+        <div className="widget-grid-item fill">
           <h3>Scramble</h3>
-          <Suspense fallback={<div style={{ height: '13.5rem' }} />}>
+          <Suspense fallback={<div className="widget-scramble" />}>
             <ScramblePreviewWidget />
           </Suspense>
         </div>
@@ -44,7 +44,7 @@ export function DesktopDashboard() {
           <h3>{currentSession?.name || 'Session'}</h3>
           <SessionStatsWidget />
         </div>
-        <div className="widget-grid-item">
+        <div className="widget-grid-item fill">
           <h3>Recent solves</h3>
           <RecentSolvesWidget />
         </div>

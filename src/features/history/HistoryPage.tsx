@@ -393,14 +393,14 @@ export function HistoryPage() {
 
       {previewSolve ? (
         <Dialog
-          title="Solve Preview"
+          title="Solve"
           onClose={() => setPreviewSolve(null)}
           footer={
             <div className="row wrap">
-              <ShareSolveButton solve={previewSolve} />
               <Button type="button" onClick={() => setPreviewSolve(null)}>
                 Close
               </Button>
+              <ShareSolveButton solve={previewSolve} />
             </div>
           }
         >

@@ -35,10 +35,10 @@ function isFormTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
-// canvas-confetti only takes hex colours, so these repeat --text and --text-muted plus a mid grey.
+// canvas-confetti only takes hex colours, so these repeat --text, --text-muted and --border-field.
 function confettiColors(theme: AppSettings['theme']): string[] {
   const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  return dark ? ['#f2f2f2', '#c8c8c8', '#8a8a8a'] : ['#111111', '#474747', '#8a8a8a']
+  return dark ? ['#f2f2f2', '#a6a6a6', '#757575'] : ['#111111', '#5a5a5a', '#8a8a8a']
 }
 
 // Keys that never drive the timer: modifiers, and keys the browser needs (focus, Esc, F5, …).

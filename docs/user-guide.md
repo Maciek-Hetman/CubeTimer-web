@@ -42,7 +42,7 @@ Turn on **Settings → Timer → Focus mode** to hide the scramble, event and ti
 On wide screens the timer stays centered between two columns of widgets:
 
 - **Left:** averages, recent times, and the scramble drawn on the puzzle
-- **Right:** the current session and recent solves (hover a solve to change its penalty or delete it)
+- **Right:** the current session and recent solves (scroll for more, hover a solve to change its penalty or delete it)
 
 The layout is fixed. **Settings → Timer → Show widgets** turns the widgets on or off.
 

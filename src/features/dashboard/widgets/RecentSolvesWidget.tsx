@@ -8,7 +8,7 @@ import { Dialog } from '../../../ui/Dialog'
 export function RecentSolvesWidget() {
   const { recentSolves, solveStats, updateSolvePenalty, deleteSolve } = useSolves()
   const [pendingDelete, setPendingDelete] = useState<string | null>(null)
-  const recent = recentSolves.slice(0, 10)
+  const recent = recentSolves
 
   const recentTimes = recent.map((solve) => effectiveTimeMs(solve) ?? Infinity)
   const minTime = recent.length > 1 ? Math.min(...recentTimes) : Infinity
@@ -19,6 +19,7 @@ export function RecentSolvesWidget() {
   }
   return (
     <>
+      <div className="widget-scroll">
       <ul className="recent-solves">
         {recent.map((solve, index) => {
           const time = effectiveTimeMs(solve) ?? Infinity
@@ -83,6 +84,7 @@ export function RecentSolvesWidget() {
           )
       })}
       </ul>
+      </div>
       {pendingDelete ? (
         <Dialog
           title="Delete solve"

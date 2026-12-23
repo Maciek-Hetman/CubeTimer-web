@@ -144,7 +144,7 @@ export function AdminLayout() {
                 }}
                 loading={loading}
               >
-                Retry
+                {error ? 'Retry' : 'Refresh'}
               </Button>
             )}
           </div>

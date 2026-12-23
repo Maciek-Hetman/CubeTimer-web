@@ -3,7 +3,7 @@ import { Panel } from '../../ui/Panel'
 
 export function PrivacyPage() {
   return (
-    <div className="stack">
+    <div className="stack narrow-page">
       <PageHeader title="Privacy policy" />
       <Panel className="stack legal-panel">
         <h2>Guest use</h2>
