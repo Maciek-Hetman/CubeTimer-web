@@ -15,7 +15,7 @@ export function AboutPage() {
           <li>Hold-to-start timer with scrambles and +2 / DNF penalties</li>
           <li>Bluetooth (QiYi, GAN) and wired (Stackmat-compatible, MoYu) timers</li>
           <li>2x2, 3x3, 4x4, 5x5, Megaminx, and Pyraminx</li>
-          <li>Sessions, stats, history, and customizable desktop widgets</li>
+          <li>Sessions, stats, history, and desktop widgets</li>
           <li>Optional sync across devices with a CubeSync account</li>
         </ul>
         <p>

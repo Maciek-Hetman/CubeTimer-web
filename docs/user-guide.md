@@ -12,7 +12,7 @@ Open **Timer** (home). Hold a key or the timer surface until the hold delay comp
 - **Any key**: every key except modifiers, Tab, Esc and the F keys, which stay with the browser
 - **Any key, touch and mouse** (default): also tap or click and hold on the timer
 
-Hold delay is configurable in Settings (0–1000 ms, with presets 100 / 200 / 300 / 500 / 750 / 1000). Releasing early or cancelling the hold returns to idle without starting a solve.
+Hold delay is configurable in Settings with a slider (0–1000 ms). Releasing early or cancelling the hold returns to idle without starting a solve.
 
 ### Bluetooth timer
 
@@ -22,7 +22,7 @@ In the timer toolbar, next to the event selector (or in **Settings → Timer**),
 
 Timers with a data port (Speed Stacks, QiYi, YJ, GAN Halo, MoYu and most clones) can be plugged into a microphone or line-in jack with a 2.5 mm to 3.5 mm cable, or into a USB audio adapter. Phones and laptops with a combined headset jack need a TRRS adapter, since a plain 3.5 mm plug doesn't reach the microphone contact there.
 
-Switch the timing device to **Wired** and press **Connect timer**, then allow microphone access. The dot turns green once the timer's signal comes in; if it stays yellow, turn the timer on and check the cable and the audio input in **Settings → Timer**. Solves start and stop on the timer, the saved time is the one it shows, and the solve is tagged as `external_timer`. After the first time, the app reconnects on its own when the page loads, as long as the microphone stays allowed.
+Switch the timing device to **Wired** and press **Connect timer**, then allow microphone access. The app shows the timer as connected once its signal comes in; if it doesn't, turn the timer on and check the cable and the audio input in **Settings → Timer**. Solves start and stop on the timer, the saved time is the one it shows, and the solve is tagged as `external_timer`. After the first time, the app reconnects on its own when the page loads, as long as the microphone stays allowed.
 
 Timers differ in what they report, and the app copes with each:
 
@@ -39,9 +39,12 @@ Turn on **Settings → Timer → Focus mode** to hide the scramble, event and ti
 
 ## Desktop dashboard
 
-On wide screens the timer stays centered, with widgets on the sides: recent times, averages (Ao5–Ao100), session stats, and recent solves.
+On wide screens the timer stays centered between two columns of widgets:
 
-Use **Edit widgets** in the header to add, remove, or rearrange widgets. Layouts are stored only on this device.
+- **Left:** recent times, averages, and scramble preview
+- **Right:** session stats and recent solves
+
+The layout is fixed. **Settings → Timer → Show widgets** turns the widgets on or off.
 
 ## Sessions
 
@@ -54,7 +57,7 @@ Use **Edit widgets** in the header to add, remove, or rearrange widgets. Layouts
 
 ## Theme
 
-Use the sun/moon control in the header (or on the timer on small screens) to choose system, light, or dark.
+Choose system, light, or dark in **Settings → Appearance**.
 
 ## Offline and PWA
 

@@ -21,7 +21,7 @@ export function ScramblePreviewWidget() {
   }
 
   return (
-    <div style={{ width: '100%', height: '15.625rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div style={{ width: '100%', height: '13.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <twisty-player
         puzzle={PUZZLE_IDS[settings.event] || '3x3x3'}
         experimental-setup-alg={scramble}

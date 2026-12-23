@@ -356,7 +356,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         db.settings,
         db.conflicts,
         db.rejections,
-        db.widgetLayouts,
         db.meta,
       ] as Table[],
       async () => {
@@ -366,7 +365,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await db.conflicts.where('ownerId').equals(ownerId).delete()
         await db.rejections.where('ownerId').equals(ownerId).delete()
         await db.settings.delete(ownerId)
-        await db.widgetLayouts.delete(ownerId)
         await db.meta.bulkDelete([`cursor:${ownerId}`, lastSyncKey(ownerId)])
       },
     )

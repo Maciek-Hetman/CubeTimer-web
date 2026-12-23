@@ -17,7 +17,7 @@ flowchart LR
 - Local data: `src/data/db.ts` plus session/solve/outbox repositories
 - Sync: `src/sync/syncEngine.ts` posts mutations to `POST /v1/sync`
 - Auth tokens: refresh token and user live in IndexedDB `meta`; the access token stays in memory
-- Preferences and widget layouts never leave the device
+- Preferences never leave the device
 
 ## Project structure
 

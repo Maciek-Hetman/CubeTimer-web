@@ -108,13 +108,6 @@ describe('local persistence', () => {
     expect((await db.settings.get('account-new'))?.event).toBe('4x4')
     expect(await db.settings.get('guest:abc')).toBeUndefined()
   })
-
-  it('keeps the account widget layout when adopting guest data', async () => {
-    await db.widgetLayouts.put({ ownerId: 'account-1', widgets: ['averages', 'recentTimes'], layout: { widgets: ['averages', 'recentTimes'] } })
-    await db.widgetLayouts.put({ ownerId: 'guest:abc', widgets: ['recentSolves'], layout: { widgets: [] } })
-    await adoptGuestData('guest:abc', 'account-1')
-    expect((await db.widgetLayouts.get('account-1'))?.widgets).toEqual(['averages', 'recentTimes'])
-  })
 })
 
 describe('sync outcomes', () => {

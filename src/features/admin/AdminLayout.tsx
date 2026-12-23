@@ -121,7 +121,7 @@ export function AdminLayout() {
                   <Button
                     key={value}
                     type="button"
-                    variant={range === value ? 'primary' : 'default'}
+                    variant="ghost"
                     aria-pressed={range === value}
                     onClick={() => {
                       setRange(value)

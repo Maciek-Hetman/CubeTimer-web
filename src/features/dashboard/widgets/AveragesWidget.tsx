@@ -25,6 +25,9 @@ export function AveragesWidget() {
           : n === 50
             ? solveStats.bestAo50
             : solveStats.bestAo100
+  // Too few solves is not a DNF average.
+  const format = (n: number, value: number | null) => (solveStats.count < n ? '—' : formatAverage(value))
+
   return (
     <table className="data-table">
       <thead>
@@ -38,8 +41,8 @@ export function AveragesWidget() {
         {WINDOWS.map((n) => (
           <tr key={n}>
             <td>Ao{n}</td>
-            <td className="center">{formatAverage(current(n))}</td>
-            <td className="center best-time">{formatAverage(best(n))}</td>
+            <td className="center">{format(n, current(n))}</td>
+            <td className="center best-time">{format(n, best(n))}</td>
           </tr>
         ))}
       </tbody>

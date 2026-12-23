@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useSolves } from '../../../contexts/SolvesContext'
 import { effectiveTimeMs } from '../../../domain/models'
 import { formatSolveTime } from '../../../domain/stats/formatTime'
 import { Button } from '../../../ui/Button'
 import { Dialog } from '../../../ui/Dialog'
-import { EmptyState } from '../../../ui/EmptyState'
 
 export function RecentSolvesWidget() {
   const { recentSolves, solveStats, updateSolvePenalty, deleteSolve } = useSolves()
@@ -17,16 +15,7 @@ export function RecentSolvesWidget() {
   const maxTime = recent.length > 1 ? Math.max(...recentTimes) : -1
 
   if (recent.length === 0) {
-    return (
-      <EmptyState
-        title="No solves yet"
-        action={
-          <Link className="btn primary" to="/">
-            Open timer
-          </Link>
-        }
-      />
-    )
+    return <p className="muted widget-empty">No solves yet</p>
   }
   return (
     <>
@@ -75,9 +64,9 @@ export function RecentSolvesWidget() {
                   onClick={() => setPendingDelete(solve.id)}
                 >
                   <svg
-                    width="12"
-                    height="12"
-                    style={{ width: '0.75rem', height: '0.75rem' }}
+                    width="0.75rem"
+                    height="0.75rem"
+                    aria-hidden="true"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"

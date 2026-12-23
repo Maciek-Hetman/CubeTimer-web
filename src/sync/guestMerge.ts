@@ -23,13 +23,12 @@ export async function adoptGuestData(
     return { sessions: 0, solves: 0 }
   }
 
-  const tables = [db.sessions, db.solves, db.outbox, db.conflicts, db.rejections, db.settings, db.widgetLayouts]
+  const tables = [db.sessions, db.solves, db.outbox, db.conflicts, db.rejections, db.settings]
   return db.transaction('rw', tables, async () => {
     // Read inside the transaction so nothing written in between is left with the guest.
     const sessions = await db.sessions.where('ownerId').equals(guestOwnerId).toArray()
     const solves = await db.solves.where('ownerId').equals(guestOwnerId).toArray()
     const settings = await db.settings.get(guestOwnerId)
-    const widgets = await db.widgetLayouts.get(guestOwnerId)
 
     const adoptedSessions: CubeSession[] = sessions.map((session) => ({
       ...session,
@@ -84,11 +83,6 @@ export async function adoptGuestData(
       await getOrCreateSettings(accountOwnerId)
     }
     await db.settings.delete(guestOwnerId)
-    const existingWidgets = await db.widgetLayouts.get(accountOwnerId)
-    if (widgets && !existingWidgets) {
-      await db.widgetLayouts.put({ ...widgets, ownerId: accountOwnerId })
-    }
-    await db.widgetLayouts.delete(guestOwnerId)
 
     return { sessions: sessions.length, solves: solves.length }
   })

@@ -577,23 +577,17 @@ describe('StatsPage', () => {
     expect(await within(card).findByText('No active session. Your next solve starts one.')).toBeInTheDocument()
   })
 
-  it('renders times graph series with theme-based colors', async () => {
+  it('tells the chart series apart without colour', async () => {
     renderPage()
 
-    const seriesGroup = await screen.findByRole('group', { name: 'Chart series visibility' })
-    expect(seriesGroup).toBeInTheDocument()
+    const legend = await screen.findByRole('group', { name: 'Chart series visibility' })
+    const key = (name: string) => within(legend).getByRole('button', { name }).querySelector('.stats-legend-key line')
 
-    const timeButton = within(seriesGroup).getByRole('button', { name: /Time/i })
-    const ao5Button = within(seriesGroup).getByRole('button', { name: /Ao5/i })
-    const ao12Button = within(seriesGroup).getByRole('button', { name: /Ao12/i })
-
-    const timeSwatch = timeButton.querySelector('span[aria-hidden="true"]')
-    const ao5Swatch = ao5Button.querySelector('span[aria-hidden="true"]')
-    const ao12Swatch = ao12Button.querySelector('span[aria-hidden="true"]')
-
-    expect(timeSwatch).toHaveStyle({ backgroundColor: 'var(--accent)' })
-    expect(ao5Swatch).toHaveStyle({ backgroundColor: 'var(--chart-ao5)' })
-    expect(ao12Swatch).toHaveStyle({ backgroundColor: 'var(--chart-ao12)' })
+    expect(key('Time')).toHaveAttribute('stroke', 'var(--chart-time)')
+    expect(key('Ao5')).toHaveAttribute('stroke', 'var(--chart-ao5)')
+    expect(key('Ao5')).not.toHaveAttribute('stroke-dasharray')
+    expect(key('Ao12')).toHaveAttribute('stroke', 'var(--chart-ao12)')
+    expect(key('Ao12')).toHaveAttribute('stroke-dasharray')
   })
 
   it('hides and restores a chart series from its legend button', async () => {

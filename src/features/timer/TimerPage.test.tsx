@@ -62,7 +62,6 @@ describe('TimerPage', () => {
       db.outbox.clear(),
       db.conflicts.clear(),
       db.rejections.clear(),
-      db.widgetLayouts.clear(),
       db.meta.clear(),
     ])
     const ownerId = await ensureGuestOwner()
@@ -372,7 +371,7 @@ describe('TimerPage', () => {
     const toolbar = document.querySelector('.timer-toolbar-wrap')
     expect(toolbar).toHaveClass('focus-hide')
     expect(within(toolbar as HTMLElement).getByRole('button', { name: 'New scramble' })).toBeInTheDocument()
-    expect(screen.getByText(/^Ao5/).closest('.panel')).toHaveClass('focus-hide')
+    expect(screen.getByText(/^Ao5/).closest('.timer-averages')).toHaveClass('focus-hide')
     expect(document.body).not.toHaveClass('focus-mode')
 
     fireEvent.keyDown(window, { code: 'Space', key: ' ' })

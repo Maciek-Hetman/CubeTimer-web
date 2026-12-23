@@ -7,7 +7,6 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, getOrCreateSettings } from '../data/db'
 import { DEFAULT_SETTINGS, type AppSettings, type CubeEvent } from '../domain/models'
-import { getAccentColor } from '../styles/accents'
 import { useAuth } from './AuthContext'
 import { SettingsContext, type SettingsContextValue } from './SettingsContext'
 
@@ -32,22 +31,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       root.setAttribute('data-theme', settings.theme)
     }
 
-    const palette = getAccentColor(settings.accentColor || 'blue')
-    root.style.setProperty('--accent-light', palette.light)
-    root.style.setProperty('--accent-dark', palette.dark)
-    root.style.setProperty('--chart-ao5-light', palette.ao5.light)
-    root.style.setProperty('--chart-ao5-dark', palette.ao5.dark)
-    root.style.setProperty('--chart-ao12-light', palette.ao12.light)
-    root.style.setProperty('--chart-ao12-dark', palette.ao12.dark)
-
-    if (settings.coloredBackground) {
-      root.setAttribute('data-colored-bg', 'true')
-    } else {
-      root.removeAttribute('data-colored-bg')
-    }
-
     const updateThemeColorMeta = () => {
-      const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || '#1d4ed8'
+      // The computed colour, not --bg: a custom property reads back as an unresolved light-dark().
+      const bg = getComputedStyle(document.body).backgroundColor || '#ffffff'
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
     }
 
@@ -55,7 +41,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null
     media?.addEventListener('change', updateThemeColorMeta)
     return () => media?.removeEventListener('change', updateThemeColorMeta)
-  }, [settings.theme, settings.accentColor, settings.coloredBackground])
+  }, [settings.theme])
 
   const updateSettings = useCallback(
     async (patch: Partial<AppSettings>) => {

@@ -69,7 +69,7 @@ describe('SettingsContext & SettingsProvider', () => {
     })
   })
 
-  it('applies theme and accent color CSS properties', async () => {
+  it('applies the theme to the document', async () => {
     const { result } = renderHook(() => useSettings(), {
       wrapper: ({ children }) => (
         <AuthProvider>
@@ -83,12 +83,19 @@ describe('SettingsContext & SettingsProvider', () => {
     })
 
     await act(async () => {
-      await result.current.updateSettings({ theme: 'dark', accentColor: 'emerald' })
+      await result.current.updateSettings({ theme: 'dark' })
     })
 
     await waitFor(() => {
       expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-      expect(document.documentElement.style.getPropertyValue('--accent-light')).toBeTruthy()
+    })
+
+    await act(async () => {
+      await result.current.updateSettings({ theme: 'system' })
+    })
+
+    await waitFor(() => {
+      expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
     })
   })
 })
