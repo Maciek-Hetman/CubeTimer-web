@@ -52,7 +52,7 @@ export async function findFormerServerData(currentOwnerId: string): Promise<{ ow
  */
 export async function claimFormerServerData(ownerId: string): Promise<number> {
   // One transaction, so the lookup and every move see the same data and a failure undoes them all.
-  const tables = [db.sessions, db.solves, db.outbox, db.conflicts, db.rejections, db.settings, db.widgetLayouts, db.meta]
+  const tables = [db.sessions, db.solves, db.outbox, db.conflicts, db.rejections, db.settings, db.meta]
   return db.transaction('rw', tables, async () => {
     const { ownerIds, solves } = await findFormerServerData(ownerId)
     for (const former of ownerIds) {

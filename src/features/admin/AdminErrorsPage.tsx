@@ -131,7 +131,7 @@ export function AdminErrorsPage() {
                   {expandedTraceId === log.id && (
                     <tr>
                       <td colSpan={7} style={{ padding: 'var(--space-4)', background: 'var(--surface-muted)', borderTop: '1px solid var(--border)' }}>
-                        <pre style={{ margin: 0, padding: 'var(--space-3)', background: 'var(--surface)', boxShadow: 'var(--shadow-sm)', borderRadius: 'var(--radius-sm)', overflowX: 'auto', fontSize: 'var(--text-xs)', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                        <pre style={{ margin: 0, padding: 'var(--space-3)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', overflowX: 'auto', fontSize: 'var(--text-xs)', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
                           <code>{JSON.stringify(log, null, 2)}</code>
                         </pre>
                       </td>

@@ -9,9 +9,10 @@ import { formatAxisSeconds, formatChartSeconds, solveTicks } from './chartAxes'
 
 const CHART_SERIES = [
   // Single times are the noisy backdrop; the rolling averages carry the trend.
-  { key: 'time', label: 'Time', color: 'var(--accent)', strokeWidth: 1, strokeOpacity: 0.45 },
-  { key: 'ao5', label: 'Ao5', color: 'var(--chart-ao5)', strokeWidth: 2, strokeOpacity: 1 },
-  { key: 'ao12', label: 'Ao12', color: 'var(--chart-ao12)', strokeWidth: 2, strokeOpacity: 1 },
+  { key: 'time', label: 'Time', color: 'var(--chart-time)', strokeWidth: 1, strokeDasharray: undefined },
+  { key: 'ao5', label: 'Ao5', color: 'var(--chart-ao5)', strokeWidth: 2, strokeDasharray: undefined },
+  // Dashed so the two averages differ without colour.
+  { key: 'ao12', label: 'Ao12', color: 'var(--chart-ao12)', strokeWidth: 2, strokeDasharray: '6 4' },
 ] as const
 
 type SeriesKey = (typeof CHART_SERIES)[number]['key']
@@ -42,7 +43,7 @@ export function ProgressChart({
     <Panel role="region" aria-labelledby={headingId} className="stats-progress stack">
       <div className="stats-panel-header">
         <h2 id={headingId}>Progress</h2>
-        <div className="stats-range" role="group" aria-label="Graph scale">
+        <div className="segmented" role="group" aria-label="Graph scale">
           {STATS_CHART_SCALES.map((option) => (
             <Button
               key={option}
@@ -90,9 +91,8 @@ export function ProgressChart({
                 <Tooltip
                   contentStyle={{
                     background: 'var(--surface)',
-                    borderColor: 'var(--border)',
+                    border: '1px solid var(--border-strong)',
                     borderRadius: 'var(--radius-sm)',
-                    boxShadow: 'var(--shadow-md)',
                     color: 'var(--text)',
                   }}
                   itemStyle={{ color: 'var(--text)' }}
@@ -110,7 +110,7 @@ export function ProgressChart({
                       name={series.label}
                       stroke={series.color}
                       strokeWidth={series.strokeWidth}
-                      strokeOpacity={series.strokeOpacity}
+                      strokeDasharray={series.strokeDasharray}
                       dot={false}
                       activeDot={{ r: scalePx(4, uiScale) }}
                       isAnimationActive={false}
@@ -133,7 +133,17 @@ export function ProgressChart({
               aria-pressed={!hidden}
               onClick={() => toggleSeries(series.key)}
             >
-              <span aria-hidden="true" className="stats-legend-key" style={{ backgroundColor: series.color }} />
+              <svg aria-hidden="true" className="stats-legend-key">
+                <line
+                  x1="0"
+                  y1="50%"
+                  x2="100%"
+                  y2="50%"
+                  stroke={series.color}
+                  strokeWidth={series.strokeWidth}
+                  strokeDasharray={series.strokeDasharray}
+                />
+              </svg>
               {series.label}
             </Button>
           )

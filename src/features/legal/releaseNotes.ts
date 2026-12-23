@@ -9,6 +9,16 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.6.0',
+    date: '2026-12-23',
+    changes: [
+      'A new, simpler black-and-white look.',
+      'Desktop widgets now have a fixed layout.',
+      'Accent colors, the colored background, timer fonts, timer size and widget scale are gone.',
+      'Settings is now one short page.',
+    ],
+  },
+  {
     version: 'v0.5.2',
     date: '2026-12-23',
     changes: [

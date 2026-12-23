@@ -1,25 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ConflictBanner } from '../features/sync/ConflictBanner'
 import { SyncIndicator } from '../features/sync/SyncIndicator'
 import { AccountButton, AccountTabIcon } from '../features/account/AccountButton'
 import { AppBrand } from '../ui/AppBrand'
-import { Button } from '../ui/Button'
 import { Footer } from '../ui/Footer'
-import { CheckIcon, EditWidgetsIcon, SettingsIcon, ShieldIcon, StatsIcon, TimerIcon, HistoryIcon } from '../ui/NavIcons'
+import { SettingsIcon, ShieldIcon, StatsIcon, TimerIcon, HistoryIcon } from '../ui/NavIcons'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { useAuth } from '../contexts/AuthContext'
-import { useSettings } from '../contexts/SettingsContext'
 import { appUpdater } from './appUpdate'
-
-export interface ShellOutletContext {
-  widgetEditing: boolean
-  setWidgetEditing: (value: boolean | ((current: boolean) => boolean)) => void
-}
 
 export function AppShell() {
   const { user, isAdmin } = useAuth()
-  const { settings } = useSettings()
   const location = useLocation()
   const isWide = useMediaQuery('(min-width: 768px)')
   const isDesktop = useMediaQuery('(min-width: 1200px)')
@@ -43,8 +35,6 @@ export function AppShell() {
   const isHome = location.pathname === '/'
   const isDesktopHome = isDesktop && isHome
   const showSync = !isAuthRoute && !isHome
-  const [widgetEditing, setWidgetEditing] = useState(false)
-  const effectiveWidgetEditing = isDesktopHome && widgetEditing
 
   // Moving to another page is a natural point to pick up a deployed update.
   const visitedPathRef = useRef(location.pathname)
@@ -54,11 +44,6 @@ export function AppShell() {
       appUpdater.navigated()
     }
   }, [location.pathname])
-
-  const outletContext = useMemo<ShellOutletContext>(
-    () => ({ widgetEditing: effectiveWidgetEditing, setWidgetEditing }),
-    [effectiveWidgetEditing],
-  )
 
   const mainClass = [
     'app-main',
@@ -78,24 +63,11 @@ export function AppShell() {
             {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end}>
                 {item.icon}
-                {item.label}
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </nav>
           <div className="header-actions">
-            {isDesktopHome && settings.enableWidgets !== false ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="icon"
-                aria-pressed={effectiveWidgetEditing}
-                aria-label={effectiveWidgetEditing ? 'Done editing widgets' : 'Edit widgets'}
-                title={effectiveWidgetEditing ? 'Done' : 'Edit widgets'}
-                onClick={() => setWidgetEditing((value) => !value)}
-              >
-                {effectiveWidgetEditing ? <CheckIcon /> : <EditWidgetsIcon />}
-              </Button>
-            ) : null}
             <AccountButton />
           </div>
         </header>
@@ -104,15 +76,15 @@ export function AppShell() {
         <ConflictBanner />
         {showSync && (!showHeaderNav || !user) ? <SyncIndicator /> : null}
 
-        <Outlet context={outletContext} />
+        <Outlet />
       </main>
       {!isHome ? <Footer /> : null}
       {showBottomNav ? (
-        <nav className={['bottom-nav', isAdmin ? 'has-admin' : ''].filter(Boolean).join(' ')} aria-label="Primary">
+        <nav className="bottom-nav" aria-label="Primary">
           {navItems.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}>
               {item.icon}
-              {item.label}
+              <span>{item.label}</span>
             </NavLink>
           ))}
         </nav>

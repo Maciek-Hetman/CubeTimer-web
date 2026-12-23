@@ -1,13 +1,13 @@
 # CubeTimer Web
 
-Responsive, offline-first cube timer. Mobile layout follows the Android CubeTimer app. Desktop adds a fixed center timer with customizable side widgets. Cubing sessions are managed on the client and optionally replicated to [CubeSync](https://github.com/Maciek-Hetman/cubesync).
+Responsive, offline-first cube timer. Mobile layout follows the Android CubeTimer app. Desktop adds a fixed center timer with side widgets. Cubing sessions are managed on the client and optionally replicated to [CubeSync](https://github.com/Maciek-Hetman/cubesync).
 
 ## What you can do
 
 - Time solves with hold-to-start (Space, any key, or touch), scramble generation, and +2 / DNF penalties
 - Time with a Bluetooth timer (QiYi, GAN) or a wired timer plugged into an audio input (Stackmat-compatible or MoYu)
 - Track 2x2, 3x3, 4x4, 5x5, Megaminx, and Pyraminx
-- Use automatic or manual sessions, inspect stats, and customize desktop widgets
+- Use automatic or manual sessions, and inspect stats, with widgets beside the timer on desktop
 - Time as a guest offline; sign in to sync verified accounts with CubeSync
 - View CubeSync platform metrics on `/admin` if your account has the admin role
 
@@ -39,7 +39,7 @@ The backend must allow this web origin:
 
 Timing works as a guest without an account. After sign-in, local guest sessions and solves are adopted by the account and uploaded. They do not overwrite existing remote records. Logout closes automatic sessions, hides account data, and starts a new empty guest profile.
 
-Preferences and widget layouts stay on the device. CubeSync has no settings entity.
+Preferences stay on the device. CubeSync has no settings entity.
 
 Admin metrics (`GET /v1/admin/stats/*`) require a CubeSync user with `user_role: admin`. The UI hides the Admin item for everyone else; the API still enforces 401/403.
 

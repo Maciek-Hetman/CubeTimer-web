@@ -12,12 +12,6 @@ interface MetaRecord {
   value: unknown
 }
 
-interface WidgetLayoutRecord {
-  ownerId: string
-  layout: unknown
-  widgets: string[]
-}
-
 export interface ConflictRecord {
   id: string
   ownerId: string
@@ -52,7 +46,6 @@ class CubeTimerDB extends Dexie {
   outbox!: Table<MutationRecord, string>
   settings!: Table<AppSettings, string>
   meta!: Table<MetaRecord, string>
-  widgetLayouts!: Table<WidgetLayoutRecord, string>
   conflicts!: Table<ConflictRecord, string>
   rejections!: Table<RejectedRecord, string>
 
@@ -148,6 +141,32 @@ class CubeTimerDB extends Dexie {
             data.duration_ms = Math.floor(data.duration_ms)
           })
       })
+    // v6: widgets got a fixed layout, and the accent, background, timer font, timer size and
+    // widget scale settings were removed.
+    this.version(6)
+      .stores({
+        solves:
+          'id, ownerId, sessionId, event, solvedAt, [ownerId+event], [ownerId+sessionId], [ownerId+event+solvedAt], [ownerId+sessionId+solvedAt]',
+        sessions: 'id, ownerId, event, kind, startedAt, [ownerId+event]',
+        outbox: 'id, ownerId, entity, entityId, createdAt',
+        settings: 'ownerId',
+        meta: 'key',
+        widgetLayouts: null,
+        conflicts: 'id, ownerId, entityId',
+        rejections: 'id, ownerId, entityId, createdAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('settings')
+          .toCollection()
+          .modify((settings: Record<string, unknown>) => {
+            delete settings.accentColor
+            delete settings.coloredBackground
+            delete settings.timerFont
+            delete settings.timerSize
+            delete settings.widgetScale
+          }),
+      )
   }
 }
 

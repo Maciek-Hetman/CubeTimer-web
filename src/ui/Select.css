@@ -7,26 +7,22 @@
 .custom-select-trigger {
   width: 100%;
   appearance: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 0;
-  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   border-radius: var(--radius-sm);
-  padding: 0.625rem 2.25rem 0.625rem 0.75rem;
-  min-height: 2.75rem;
-  font-weight: 500;
+  padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+  min-height: 2.5rem;
+  font-weight: 400;
   font-family: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   color: inherit;
   cursor: pointer;
   text-align: left;
-  box-shadow: none;
-  transition: box-shadow var(--duration) var(--ease), background-color var(--duration) var(--ease);
+  transition: background-color var(--duration) var(--ease);
 }
 
 .custom-select-trigger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--surface-muted) 80%, var(--border));
+  background: var(--surface-muted);
 }
 
 .custom-select-trigger:disabled {
@@ -45,15 +41,14 @@
 }
 
 .custom-select-container.ghost .custom-select-trigger {
-  background: transparent;
-  box-shadow: none;
+  border-color: transparent;
 }
 
 .custom-select-container.small .custom-select-trigger {
   min-height: 2rem;
   padding: 0.375rem 1.875rem 0.375rem 0.625rem;
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .custom-select-container.small .custom-select-icon {

@@ -4,7 +4,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
@@ -20,9 +19,13 @@ import type { AdminContextType } from './AdminLayout'
 
 const chartTooltipStyle = {
   background: 'var(--surface)',
+  border: '1px solid var(--border-strong)',
   borderRadius: 'var(--radius-sm)',
-  boxShadow: 'var(--shadow-md)',
 }
+// Series colours can be too faint to read as text, so tooltip and legend text stays ink.
+const chartTooltipItemStyle = { color: 'var(--text)' }
+const barCursor = { fill: 'var(--surface-muted)' }
+const legendText = (value: unknown) => <span style={{ color: 'var(--text)' }}>{String(value)}</span>
 
 const REQUEST_TYPE_LABELS: Record<string, string> = {
   auth: 'Auth',
@@ -32,16 +35,6 @@ const REQUEST_TYPE_LABELS: Record<string, string> = {
   sessions: 'Sessions',
   stats: 'Stats',
   other: 'Other',
-}
-
-const REQUEST_TYPE_COLORS: Record<string, string> = {
-  auth: 'var(--accent)',
-  account: 'var(--success)',
-  sync: 'var(--warning)',
-  snapshot: 'var(--danger)',
-  sessions: 'var(--accent-soft)',
-  stats: 'var(--warning-soft)',
-  other: 'var(--text-muted)',
 }
 
 export function AdminTrafficPage() {
@@ -114,13 +107,11 @@ export function AdminTrafficPage() {
                       <YAxis type="category" dataKey="label" width={scalePx(84, uiScale)} stroke="var(--text-muted)" />
                       <Tooltip
                         contentStyle={chartTooltipStyle}
+                        itemStyle={chartTooltipItemStyle}
+                        cursor={barCursor}
                         formatter={(value) => [`${Number(value).toLocaleString()} requests`, undefined]}
                       />
-                      <Bar dataKey="request_count" name="Requests" radius={[0, 4, 4, 0]}>
-                        {typeData.map(entry => (
-                          <Cell key={entry.type} fill={REQUEST_TYPE_COLORS[entry.type] ?? 'var(--text-muted)'} />
-                        ))}
-                      </Bar>
+                      <Bar dataKey="request_count" name="Requests" fill="var(--text)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -161,11 +152,16 @@ export function AdminTrafficPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis dataKey="bucket" tickFormatter={formatBucket} stroke="var(--text-muted)" minTickGap={24} />
                   <YAxis width={scalePx(40, uiScale)} stroke="var(--text-muted)" allowDecimals={false} />
-                  <Tooltip contentStyle={chartTooltipStyle} labelFormatter={formatBucket} />
-                  <Legend />
-                  <Bar dataKey="status_2xx" name="2xx" stackId="status" fill="var(--success)" />
-                  <Bar dataKey="status_3xx" name="3xx" stackId="status" fill="var(--accent)" />
-                  <Bar dataKey="status_4xx" name="4xx" stackId="status" fill="var(--warning)" />
+                  <Tooltip
+                    contentStyle={chartTooltipStyle}
+                    itemStyle={chartTooltipItemStyle}
+                    cursor={barCursor}
+                    labelFormatter={formatBucket}
+                  />
+                  <Legend formatter={legendText} />
+                  <Bar dataKey="status_2xx" name="2xx" stackId="status" fill="var(--chart-time)" />
+                  <Bar dataKey="status_3xx" name="3xx" stackId="status" fill="var(--text-muted)" />
+                  <Bar dataKey="status_4xx" name="4xx" stackId="status" fill="var(--text)" />
                   <Bar dataKey="status_5xx" name="5xx" stackId="status" fill="var(--danger)" />
                 </BarChart>
               </ResponsiveContainer>
@@ -181,15 +177,16 @@ export function AdminTrafficPage() {
                   <YAxis width={scalePx(48, uiScale)} stroke="var(--text-muted)" tickFormatter={(value: number) => `${value.toFixed(1)}`} />
                   <Tooltip
                     contentStyle={chartTooltipStyle}
+                    itemStyle={chartTooltipItemStyle}
                     labelFormatter={formatBucket}
                     formatter={(value) => [`${Number(value).toFixed(2)} RPM`, undefined]}
                   />
-                  <Legend />
+                  <Legend formatter={legendText} iconType="plainline" />
                   <Line
                     type="monotone"
                     dataKey="throughput_rpm"
                     name="Requests / min"
-                    stroke="var(--accent)"
+                    stroke="var(--text)"
                     dot={false}
                     strokeWidth={2}
                   />
@@ -207,15 +204,16 @@ export function AdminTrafficPage() {
                   <YAxis width={scalePx(48, uiScale)} stroke="var(--text-muted)" domain={[0, 100]} tickFormatter={(value: number) => `${Math.round(value)}%`} />
                   <Tooltip
                     contentStyle={chartTooltipStyle}
+                    itemStyle={chartTooltipItemStyle}
                     labelFormatter={formatBucket}
                     formatter={(value) => [`${Number(value).toFixed(2)}%`, undefined]}
                   />
-                  <Legend />
+                  <Legend formatter={legendText} iconType="plainline" />
                   <Line
                     type="monotone"
                     dataKey="success_rate"
                     name="Success Rate"
-                    stroke="var(--success)"
+                    stroke="var(--text)"
                     dot={false}
                     strokeWidth={2}
                   />
@@ -241,15 +239,16 @@ export function AdminTrafficPage() {
                   <YAxis width={scalePx(48, uiScale)} stroke="var(--text-muted)" tickFormatter={(value: number) => `${Math.round(value)}`} />
                   <Tooltip
                     contentStyle={chartTooltipStyle}
+                    itemStyle={chartTooltipItemStyle}
                     labelFormatter={formatBucket}
                     formatter={(value) => [`${Number(value).toFixed(1)} ms`, undefined]}
                   />
-                  <Legend />
+                  <Legend formatter={legendText} iconType="plainline" />
                   <Line
                     type="monotone"
                     dataKey="average_duration_ms"
                     name="Average ms"
-                    stroke="var(--accent)"
+                    stroke="var(--text)"
                     dot={false}
                     strokeWidth={2}
                   />
@@ -257,7 +256,8 @@ export function AdminTrafficPage() {
                     type="monotone"
                     dataKey="max_duration_ms"
                     name="Max ms"
-                    stroke="var(--danger)"
+                    stroke="var(--text-muted)"
+                    strokeDasharray="6 4"
                     dot={false}
                     strokeWidth={2}
                   />

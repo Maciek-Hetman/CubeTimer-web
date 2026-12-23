@@ -60,4 +60,35 @@ describe('db migrations', () => {
     expect((await db.outbox.get('solve-delete'))?.data).toBeUndefined()
     expect((await db.outbox.get('session-upsert'))?.data).toEqual({ id: 's', name: 'Session' })
   })
+
+  it('drops widget layouts and the removed appearance settings, and keeps everything else', async () => {
+    const legacy = new Dexie('cubetimer')
+    legacy.version(5).stores({ settings: 'ownerId', widgetLayouts: 'ownerId', solves: 'id' })
+    await legacy.table('settings').put({
+      ownerId: 'guest',
+      event: '4x4',
+      theme: 'dark',
+      enableWidgets: false,
+      accentColor: 'rose',
+      coloredBackground: true,
+      timerFont: 'dseg7',
+      timerSize: 'large',
+      widgetScale: 115,
+    })
+    await legacy.table('widgetLayouts').put({ ownerId: 'guest', widgets: [], layout: {} })
+    await legacy.table('solves').put({ id: 'solve', durationMs: 11000 })
+    legacy.close()
+
+    const { db } = await import('./db')
+    openDb = db
+
+    expect(await db.settings.get('guest')).toEqual({
+      ownerId: 'guest',
+      event: '4x4',
+      theme: 'dark',
+      enableWidgets: false,
+    })
+    expect((await db.solves.get('solve'))?.durationMs).toBe(11000)
+    expect(db.tables.map((table) => table.name)).not.toContain('widgetLayouts')
+  })
 })

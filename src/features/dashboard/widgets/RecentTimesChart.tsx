@@ -1,10 +1,8 @@
 import { useMemo } from 'react'
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Link } from 'react-router-dom'
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useSolves } from '../../../contexts/SolvesContext'
 import { effectiveTimeMs } from '../../../domain/models'
 import { formatDuration } from '../../../domain/stats/formatTime'
-import { EmptyState } from '../../../ui/EmptyState'
 
 export function RecentTimesChart() {
   const { recentSolves } = useSolves()
@@ -23,28 +21,13 @@ export function RecentTimesChart() {
   )
 
   if (data.length === 0) {
-    return (
-      <EmptyState
-        title="No times yet"
-        action={
-          <Link className="btn primary" to="/">
-            Open timer
-          </Link>
-        }
-      />
-    )
+    return <p className="muted widget-empty">No times yet</p>
   }
 
   return (
-    <div style={{ width: '100%', height: '11.25rem' }}>
+    <div style={{ width: '100%', height: '9rem' }}>
       <ResponsiveContainer>
-        <AreaChart data={data} margin={{ top: 8, right: 0, bottom: 8, left: 0 }}>
-          <defs>
-            <linearGradient id="colorMs" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
+        <LineChart data={data} margin={{ top: 8, right: 0, bottom: 8, left: 0 }}>
           <XAxis dataKey="index" hide />
           <YAxis
             hide
@@ -54,27 +37,29 @@ export function RecentTimesChart() {
             ]}
           />
           <Tooltip
+            isAnimationActive={false}
+            cursor={{ stroke: 'var(--border)' }}
             contentStyle={{
               background: 'var(--surface)',
-              borderColor: 'var(--border)',
+              border: '1px solid var(--border-strong)',
               borderRadius: 'var(--radius-sm)',
-              boxShadow: 'var(--shadow-md)',
               color: 'var(--text)',
             }}
             itemStyle={{ color: 'var(--text)' }}
             labelStyle={{ color: 'var(--text-muted)' }}
             formatter={(value) => formatDuration(Number(value))}
           />
-          <Area
-            type="monotone"
+          <Line
+            type="linear"
             dataKey="ms"
             name="Time"
-            stroke="var(--accent)"
-            fillOpacity={1}
-            fill="url(#colorMs)"
+            stroke="var(--text)"
             strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 3, fill: 'var(--text)', stroke: 'none' }}
+            isAnimationActive={false}
           />
-        </AreaChart>
+        </LineChart>
       </ResponsiveContainer>
     </div>
   )

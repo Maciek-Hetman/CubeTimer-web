@@ -32,22 +32,6 @@ type SessionKind = (typeof SESSION_KINDS)[number]
 const TIMER_DISPLAY_MODES = ['show', 'hide_decimals', 'hide'] as const
 export type TimerDisplayMode = (typeof TIMER_DISPLAY_MODES)[number]
 
-const TIMER_FONTS = ['jetbrains', 'fira', 'digital', 'dseg7', 'inter', 'roboto', 'open-sans', 'system'] as const
-export type TimerFont = (typeof TIMER_FONTS)[number]
-
-const TIMER_SIZES = ['small', 'medium', 'large', 'xlarge'] as const
-export type TimerSize = (typeof TIMER_SIZES)[number]
-
-export const WIDGET_SCALE_MIN = 80
-export const WIDGET_SCALE_MAX = 120
-export const WIDGET_SCALE_STEP = 5
-
-export const WIDGET_SCALE_PRESETS = [
-  { id: 'compact', label: 'Compact', value: 85 },
-  { id: 'normal', label: 'Normal', value: 100 },
-  { id: 'large', label: 'Large', value: 115 },
-] as const
-
 export const STATS_CHART_SCALES = ['all', '1000', '500', '250', '100'] as const
 export type StatsChartScale = (typeof STATS_CHART_SCALES)[number]
 
@@ -144,12 +128,7 @@ export interface AppSettings {
   focusMode: boolean
   enableWidgets: boolean
   theme: 'system' | 'light' | 'dark'
-  accentColor: string
-  coloredBackground: boolean
   currentSessionIds: Partial<Record<CubeEvent, string>>
-  timerFont: TimerFont
-  timerSize: TimerSize
-  widgetScale: number
   statsChartScale: StatsChartScale
   timingDevice: TimerInputDevice
   externalTimer: ExternalTimerConnection
@@ -168,12 +147,7 @@ export const DEFAULT_SETTINGS: Omit<AppSettings, 'ownerId'> = {
   focusMode: false,
   enableWidgets: true,
   theme: 'system',
-  accentColor: 'blue',
-  coloredBackground: false,
   currentSessionIds: {},
-  timerFont: 'jetbrains',
-  timerSize: 'medium',
-  widgetScale: 100,
   statsChartScale: 'all',
   timingDevice: 'keyboard',
   externalTimer: 'bluetooth',

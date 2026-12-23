@@ -1,19 +1,12 @@
 /** @vitest-environment jsdom */
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppSettings } from '../../domain/models'
 import { DEFAULT_SETTINGS } from '../../domain/models'
 import { SettingsPage } from './SettingsPage'
-
-const EXPECTED_SECTIONS = [
-  { id: 'sessions', label: 'Sessions' },
-  { id: 'timer', label: 'Timer' },
-  { id: 'timer-appearance', label: 'Timer Appearance' },
-  { id: 'appearance', label: 'Appearance' },
-] as const
 
 const mocks = vi.hoisted(() => ({
   settings: {
@@ -26,12 +19,7 @@ const mocks = vi.hoisted(() => ({
     focusMode: false,
     enableWidgets: true,
     theme: 'system',
-    accentColor: 'blue',
-    coloredBackground: false,
     currentSessionIds: {},
-    timerFont: 'jetbrains',
-    timerSize: 'medium',
-    widgetScale: 100,
     statsChartScale: 'all',
   } as AppSettings,
   updateSettings: vi.fn(),
@@ -93,68 +81,48 @@ describe('SettingsPage', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders all sections and their corresponding sidebar shortcut links', () => {
+  it('renders every section on one page', () => {
     renderPage()
 
-    // Header
-    const settingsHeadings = screen.getAllByRole('heading', { name: 'Settings', level: 1 })
-    expect(settingsHeadings.length).toBeGreaterThan(0)
-    expect(settingsHeadings[0]).toBeInTheDocument()
-
-    // Section headings
-    expect(screen.getByRole('heading', { name: 'Sessions', level: 2 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Timer', level: 2 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Timer Appearance', level: 2 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Appearance', level: 2 })).toBeInTheDocument()
-
-    // Sidebar navigation shortcuts
-    const nav = screen.getByRole('navigation', { name: 'Settings section shortcuts' })
-    expect(nav).toBeInTheDocument()
-
-    for (const section of EXPECTED_SECTIONS) {
-      const link = screen.getByRole('link', { name: section.label })
-      expect(link).toHaveAttribute('href', `#${section.id}`)
-    }
-
-    // Default first item active
-    const firstLink = screen.getByRole('link', { name: 'Sessions' })
-    expect(firstLink).toHaveClass('active')
-    expect(firstLink).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Timer',
+      'Sessions',
+      'Appearance',
+    ])
   })
 
-  it('scrolls into view and updates hash when a shortcut is clicked', async () => {
-    const user = userEvent.setup()
-    renderPage()
-
-    const timerLink = screen.getByRole('link', { name: 'Timer Appearance' })
-    await user.click(timerLink)
-
-    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
-    expect(timerLink).toHaveClass('active')
-    expect(window.location.hash).toBe('#timer-appearance')
-  })
-
-  it('activates and scrolls to section when page is loaded with a hash', () => {
+  it('scrolls to the section named in the hash', async () => {
     window.location.hash = '#appearance'
     renderPage()
 
-    const appearanceLink = screen.getByRole('link', { name: 'Appearance' })
-    expect(appearanceLink).toHaveClass('active')
+    await waitFor(() => expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalled())
+    const target = vi.mocked(window.HTMLElement.prototype.scrollIntoView).mock.contexts[0] as HTMLElement
+    expect(target.id).toBe('appearance')
   })
 
   it('updates settings on user interaction', async () => {
     const user = userEvent.setup()
     renderPage()
 
-    const holdButton = screen.getByRole('button', { name: '300 ms' })
-    await user.click(holdButton)
-
+    fireEvent.change(screen.getByRole('slider', { name: /hold delay/i }), { target: { value: '300' } })
     expect(mocks.updateSettings).toHaveBeenCalledWith({ timerStartDelayMs: 300 })
 
     const showHintsSwitch = screen.getByRole('checkbox', { name: 'Show timer hints' })
     expect(showHintsSwitch).toBeChecked()
     await user.click(showHintsSwitch)
     expect(mocks.updateSettings).toHaveBeenCalledWith({ showTimerHints: false })
+  })
+
+  it('switches the theme', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    const theme = within(screen.getByRole('group', { name: 'Theme' }))
+    expect(theme.getByRole('button', { name: 'System' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(theme.getByRole('button', { name: 'Dark' }))
+    expect(mocks.updateSettings).toHaveBeenCalledTimes(1)
+    expect(mocks.updateSettings).toHaveBeenCalledWith({ theme: 'dark' })
   })
 
   it('toggles focus mode from a single switch', async () => {
@@ -195,7 +163,7 @@ describe('SettingsPage', () => {
     renderPage()
 
     expect(screen.queryByLabelText('Start and stop with')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '300 ms' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('slider', { name: /hold delay/i })).not.toBeInTheDocument()
     expect(screen.getByText('Timer connected')).toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('Wired timer type'), 'moyu')

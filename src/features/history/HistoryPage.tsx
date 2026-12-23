@@ -681,7 +681,7 @@ function SolveRow({
           onClick={() => onDelete(solve.id)}
           title="Delete solve"
         >
-          ×
+          <TrashIcon />
         </Button>
       </div>
     </li>

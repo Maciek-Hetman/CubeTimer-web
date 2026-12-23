@@ -30,8 +30,8 @@ export default defineConfig({
         name: 'CubeTimer',
         short_name: 'CubeTimer',
         description: 'Offline-first cube timer',
-        theme_color: '#1d4ed8',
-        background_color: '#0f1115',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
         icons: [

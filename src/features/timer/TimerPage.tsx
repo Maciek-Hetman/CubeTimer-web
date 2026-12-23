@@ -14,21 +14,16 @@ import {
   type Solve,
   type TimerControls,
   type TimerDisplayMode,
-  type TimerFont,
-  type TimerSize,
 } from '../../domain/models'
 import { averageFromValues } from '../../domain/stats/averages'
 import { formatAverage, formatDuration, formatSolveTime } from '../../domain/stats/formatTime'
 import { Button } from '../../ui/Button'
 import { RefreshIcon } from '../../ui/NavIcons'
-import { Panel } from '../../ui/Panel'
 import { Toast } from '../../ui/StatGrid'
 import { Select } from '../../ui/Select'
 import { createTimerEngine, isTimerBusy, IDLE_TIMER, type TimerSnapshot, type TimerEngine } from './timerMachine'
-import { getAccentColor } from '../../styles/accents'
 import { BluetoothTimerControls } from './BluetoothTimerControls'
 import { WiredTimerControls } from './WiredTimerControls'
-import { loadTimerFont } from '../../styles/timerFonts'
 import { appUpdater } from '../../app/appUpdate'
 
 function isFormTarget(target: EventTarget | null): boolean {
@@ -38,6 +33,9 @@ function isFormTarget(target: EventTarget | null): boolean {
   const tag = target.tagName
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
+
+// canvas-confetti only takes hex colours.
+const CONFETTI_COLORS = ['#111111', '#8a8a8a', '#f2f2f2']
 
 // Keys that never drive the timer: modifiers, and keys the browser needs (focus, Esc, F5, …).
 const SYSTEM_KEYS = new Set([
@@ -92,51 +90,6 @@ function getEventTimestamp(event?: { timeStamp?: number }): number {
   return performance.now()
 }
 
-function getFontFamily(font?: TimerFont): string | undefined {
-  return font && TIMER_FONT_FAMILIES[font] ? TIMER_FONT_FAMILIES[font] : undefined
-}
-
-function getFontStyles(font?: TimerFont): Record<string, string> | undefined {
-  if (font !== 'dseg7') {
-    return undefined
-  }
-  return {
-    fontStyle: 'italic',
-    letterSpacing: '0',
-    fontSynthesis: 'none',
-  }
-}
-
-function getSizeStyles(size?: TimerSize, isDesktop = false): string | undefined {
-  return size ? TIMER_SIZE_STYLES[isDesktop ? 'desktop' : 'mobile'][size] : undefined
-}
-
-const TIMER_FONT_FAMILIES: Record<TimerFont, string> = {
-  jetbrains: "'JetBrains Mono Variable', var(--mono)",
-  fira: "'Fira Code Variable', var(--mono)",
-  digital: "'Share Tech Mono', var(--mono)",
-  dseg7: "'DSEG7 Classic', var(--mono)",
-  inter: 'var(--font)',
-  roboto: "'Roboto Variable', var(--font)",
-  'open-sans': "'Open Sans Variable', var(--font)",
-  system: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-}
-
-const TIMER_SIZE_STYLES: Record<'mobile' | 'desktop', Record<TimerSize, string>> = {
-  mobile: {
-    small: 'clamp(3rem, 13vw, 4.5rem)',
-    medium: 'clamp(3.75rem, 16vw, 5.75rem)',
-    large: 'clamp(4.75rem, 20vw, 7.25rem)',
-    xlarge: 'clamp(5.75rem, 24vw, 9rem)',
-  },
-  desktop: {
-    small: 'clamp(3.5rem, 10vw, 6rem)',
-    medium: 'clamp(4.25rem, 12vw, 7.5rem)',
-    large: 'clamp(5.25rem, 15vw, 9.5rem)',
-    xlarge: 'clamp(6.25rem, 18vw, 11.5rem)',
-  },
-}
-
 interface TimerDisplayProps {
   engine: TimerEngine
   phase: TimerSnapshot['phase']
@@ -145,8 +98,6 @@ interface TimerDisplayProps {
   hint: string
   showHints: boolean
   variant: 'mobile' | 'desktop'
-  timerFont?: TimerFont
-  timerSize?: TimerSize
   timerDisplayMode?: TimerDisplayMode
   timerStartDelayMs: number
   onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => void
@@ -164,8 +115,6 @@ const TimerDisplay = React.memo(function TimerDisplay({
   hint,
   showHints,
   variant,
-  timerFont,
-  timerSize,
   timerDisplayMode,
   timerStartDelayMs,
   onPointerDown,
@@ -231,9 +180,6 @@ const TimerDisplay = React.memo(function TimerDisplay({
         justifyContent: 'center',
         alignItems: 'center',
         paddingBottom: '8vh',
-        fontFamily: getFontFamily(timerFont),
-        fontSize: getSizeStyles(timerSize, variant === 'desktop'),
-        ...getFontStyles(timerFont),
       }}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
@@ -245,7 +191,6 @@ const TimerDisplay = React.memo(function TimerDisplay({
         ms={timeMs}
         mode={timerDisplayMode ?? 'show'}
         isRunning={phase === 'running'}
-        font={timerFont}
       />
       {showHints ? (
         <div id={`timer-hint-${variant}`} className="timer-hint">
@@ -294,10 +239,6 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
   // commit's effects (a released hold settles on a microtask), so there is no gap between finish and save.
   useEffect(() => (isSolvingOrPreparing ? appUpdater.hold() : undefined), [isSolvingOrPreparing])
 
-  useEffect(() => {
-    loadTimerFont(settings.timerFont ?? 'jetbrains')
-  }, [settings.timerFont])
-
   const finish = useCallback(
     async (durationMs: number) => {
       const prevSingle = solveStats.best
@@ -332,14 +273,11 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
       }
 
       if (broken.length > 0) {
-        const palette = getAccentColor(settings.accentColor || 'blue')
-        const colors = [palette.light, palette.dark]
-
         confetti({
           particleCount: 120,
           spread: 70,
           origin: { y: 0.6 },
-          colors,
+          colors: CONFETTI_COLORS,
         })
         setNotice(`New PB! ${broken.join(' & ')}`)
       } else {
@@ -348,7 +286,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
 
       await loadScramble()
     },
-    [loadScramble, recentSolves, saveSolve, scramble, solveStats, settings.accentColor, useExternalTimer],
+    [loadScramble, recentSolves, saveSolve, scramble, solveStats, useExternalTimer],
   )
 
   useEffect(() => {
@@ -672,8 +610,6 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
         hint={hint}
         showHints={showHints}
         variant={variant}
-        timerFont={settings.timerFont}
-        timerSize={settings.timerSize}
         timerDisplayMode={settings.timerDisplayMode}
         timerStartDelayMs={settings.timerStartDelayMs}
         onPointerDown={handlePointerDown}
@@ -684,10 +620,16 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
       />
 
       {variant !== 'desktop' ? (
-        <Panel muted className="row wrap focus-hide" style={{ justifyContent: 'space-around' }}>
-          <span>Ao5 {formatAverage(ao5)}</span>
-          <span>Ao12 {formatAverage(ao12)}</span>
-        </Panel>
+        <dl className="timer-averages focus-hide">
+          <div>
+            <dt>Ao5</dt>
+            <dd>{solveStats.count < 5 ? '—' : formatAverage(ao5)}</dd>
+          </div>
+          <div>
+            <dt>Ao12</dt>
+            <dd>{solveStats.count < 12 ? '—' : formatAverage(ao12)}</dd>
+          </div>
+        </dl>
       ) : null}
 
       {variant !== 'desktop' ? (
@@ -734,32 +676,19 @@ function TimeDigits({
   ms,
   mode,
   isRunning,
-  font,
 }: {
   ms: number
   mode: TimerDisplayMode
   isRunning: boolean
-  font?: TimerFont
 }) {
   const formatted = formatDuration(ms)
   const [main, decimals] = formatted.includes('.') ? formatted.split('.') : [formatted, '00']
-  const sevenSeg = font === 'dseg7'
-
-  const renderDecimals = () =>
-    sevenSeg ? (
-      <>
-        <span className="dot" aria-hidden="true" />
-        {decimals}
-      </>
-    ) : (
-      <>.{decimals}</>
-    )
 
   if (isRunning && mode === 'hide') {
     return (
       <span style={{ visibility: 'hidden' }}>
         {main}
-        <span className="decimals">{renderDecimals()}</span>
+        <span className="decimals">.{decimals}</span>
       </span>
     )
   }
@@ -775,7 +704,7 @@ function TimeDigits({
   return (
     <span>
       {main}
-      <span className={`decimals${sevenSeg ? ' dseg7' : ''}`}>{renderDecimals()}</span>
+      <span className="decimals">.{decimals}</span>
     </span>
   )
 }

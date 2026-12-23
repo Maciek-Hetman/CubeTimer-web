@@ -1,11 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useSettings } from '../../../contexts/SettingsContext'
 import { useSolves } from '../../../contexts/SolvesContext'
 import { computeSolveStats } from '../../../data/repositories/solveStats'
 import { formatAverage } from '../../../domain/stats/formatTime'
-import { EmptyState } from '../../../ui/EmptyState'
 import { StatGrid } from '../../../ui/StatGrid'
 
 export function SessionStatsWidget() {
@@ -19,29 +17,11 @@ export function SessionStatsWidget() {
   )
 
   if (!currentSession) {
-    return (
-      <EmptyState
-        title="No session"
-        action={
-          <Link className="btn primary" to="/">
-            Open timer
-          </Link>
-        }
-      />
-    )
+    return <p className="muted widget-empty">No session yet</p>
   }
 
   if (!sessionStats || sessionStats.count === 0) {
-    return (
-      <EmptyState
-        title={currentSession.name}
-        action={
-          <Link className="btn primary" to="/">
-            Open timer
-          </Link>
-        }
-      />
-    )
+    return <p className="muted widget-empty">No solves yet</p>
   }
   return (
     <div className="stack">
@@ -52,7 +32,7 @@ export function SessionStatsWidget() {
           ['Solves', String(sessionStats.count)],
           ['Best', formatAverage(sessionStats.best)],
           ['Mean', formatAverage(sessionStats.mean)],
-          ['Ao5', formatAverage(sessionStats.ao5)],
+          ['Ao5', sessionStats.count < 5 ? '—' : formatAverage(sessionStats.ao5)],
         ]}
       />
     </div>

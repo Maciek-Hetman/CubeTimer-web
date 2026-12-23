@@ -24,7 +24,6 @@ async function resetDb() {
     db.outbox.clear(),
     db.conflicts.clear(),
     db.rejections.clear(),
-    db.widgetLayouts.clear(),
     db.meta.clear(),
   ])
 }
@@ -226,8 +225,7 @@ describe('Tier 4: Real-World Workload Scenarios E2E Tests', () => {
       ...settings,
       event: '3x3',
       timerStartDelayMs: 300,
-      timerFont: 'fira',
-      accentColor: 'blue',
+      theme: 'dark',
     })
 
     // 2. Create session and 7 solves
@@ -264,6 +262,10 @@ describe('Tier 4: Real-World Workload Scenarios E2E Tests', () => {
         <HistoryPage />
       </div>,
     )
+
+    // Verify settings survived the reload
+    expect(await db.settings.get(ownerId)).toMatchObject({ timerStartDelayMs: 300, theme: 'dark' })
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'))
 
     // Verify session name restored
     expect(await screen.findByText('Championship Prep')).toBeInTheDocument()

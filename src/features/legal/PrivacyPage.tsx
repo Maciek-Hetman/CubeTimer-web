@@ -8,7 +8,7 @@ export function PrivacyPage() {
       <Panel className="stack legal-panel">
         <h2>Guest use</h2>
         <p>
-          Without an account, everything stays on your device: solves, sessions, settings, and widget layouts are kept
+          Without an account, everything stays on your device: solves, sessions, and settings are kept
           in your browser&rsquo;s local storage (IndexedDB). Nothing is sent to a server, and clearing your browser data
           deletes it.
         </p>

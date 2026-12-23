@@ -130,7 +130,6 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
   await page.goto('/')
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()
   await expect(page.locator('.sync-pill')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Edit widgets' })).toBeVisible()
 
   const dashboard = page.locator('.desktop-dashboard')
   const timer = page.getByRole('button', { name: 'Timer' })
@@ -154,13 +153,13 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
   }
   expect(aoBox.y + aoBox.height).toBeLessThanOrEqual(widgetBox.y + widgetBox.height + 1)
 
-  await page.getByRole('button', { name: 'Edit widgets' }).click()
-  await expect(page.getByRole('button', { name: 'Done editing widgets' })).toBeVisible()
-  await expect(page.getByText('Add widget').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Remove' }).first().click()
-  await page.getByRole('combobox').first().selectOption('recentTimes')
-  await page.getByRole('button', { name: 'Done editing widgets' }).click()
-  await expect(page.getByRole('button', { name: 'Edit widgets' })).toBeVisible()
+  await expect(page.locator('.widget-grid-item h3')).toHaveText([
+    'Recent times',
+    'Averages',
+    'Scramble preview',
+    /^Session stats/,
+    'Recent solves',
+  ])
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible()
   await expect(page.locator('.desktop-dashboard')).toHaveCount(0)

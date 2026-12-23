@@ -31,7 +31,6 @@ describe('HistoryPage', () => {
       db.outbox.clear(),
       db.conflicts.clear(),
       db.rejections.clear(),
-      db.widgetLayouts.clear(),
       db.meta.clear(),
     ])
   })
