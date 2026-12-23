@@ -20,7 +20,7 @@ export function ReleaseNotesPage({
   currentVersion?: string
 }) {
   return (
-    <div className="stack">
+    <div className="stack narrow-page">
       <PageHeader title="Release notes" subtitle={`You're using ${currentVersion}.`} />
       <Panel className="stack legal-panel">
         {releases.map((release) => (

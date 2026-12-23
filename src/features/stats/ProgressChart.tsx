@@ -4,6 +4,7 @@ import type { ChartPoint } from '../../data/repositories/solveStats'
 import { STATS_CHART_SCALES, STATS_CHART_SCALE_LABELS, type StatsChartScale } from '../../domain/models'
 import { Button } from '../../ui/Button'
 import { Panel } from '../../ui/Panel'
+import { chartTooltipProps } from '../../ui/chartTooltip'
 import { scalePx, useUiScale } from '../../ui/useUiScale'
 import { formatAxisSeconds, formatChartSeconds, solveTicks } from './chartAxes'
 
@@ -89,14 +90,7 @@ export function ProgressChart({
                   width={scalePx(40, uiScale)}
                 />
                 <Tooltip
-                  contentStyle={{
-                    background: 'var(--surface)',
-                    border: '1px solid var(--border-strong)',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--text)',
-                  }}
-                  itemStyle={{ color: 'var(--text)' }}
-                  labelStyle={{ color: 'var(--text-muted)', fontWeight: 600 }}
+                  {...chartTooltipProps}
                   labelFormatter={(label) => `Solve ${label}`}
                   formatter={(value, name) => [formatChartSeconds(Number(value)), String(name)]}
                   itemSorter={(item) => CHART_SERIES.findIndex((series) => series.key === item.dataKey)}

@@ -121,7 +121,7 @@ function penaltyRate(part: number, total: number) {
 function AllTimeTotals({ stats }: { stats: SolveStats }) {
   const headingId = useId()
   return (
-    <Panel muted role="region" aria-labelledby={headingId} className="stats-all-time">
+    <Panel role="region" aria-labelledby={headingId} className="stats-all-time">
       <h2 id={headingId}>All-time</h2>
       <StatGrid
         items={[

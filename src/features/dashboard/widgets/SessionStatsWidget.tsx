@@ -17,7 +17,7 @@ export function SessionStatsWidget() {
   )
 
   if (!currentSession) {
-    return <p className="muted widget-empty">No session yet</p>
+    return <p className="muted widget-empty">Starts with your next solve</p>
   }
 
   if (!sessionStats || sessionStats.count === 0) {
@@ -27,12 +27,14 @@ export function SessionStatsWidget() {
     <div className="stack">
       <StatGrid
         size="large"
-        columns={2}
+        columns={3}
         items={[
           ['Solves', String(sessionStats.count)],
           ['Best', formatAverage(sessionStats.best)],
           ['Mean', formatAverage(sessionStats.mean)],
           ['Ao5', sessionStats.count < 5 ? '—' : formatAverage(sessionStats.ao5)],
+          ['Ao12', sessionStats.count < 12 ? '—' : formatAverage(sessionStats.ao12)],
+          ['Worst', formatAverage(sessionStats.worst)],
         ]}
       />
     </div>

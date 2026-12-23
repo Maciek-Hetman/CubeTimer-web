@@ -4,7 +4,7 @@ import { Panel } from '../../ui/Panel'
 
 export function AboutPage() {
   return (
-    <div className="stack">
+    <div className="stack narrow-page">
       <PageHeader title="About" />
       <Panel className="stack legal-panel">
         <p>

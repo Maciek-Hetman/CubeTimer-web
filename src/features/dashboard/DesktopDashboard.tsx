@@ -5,8 +5,8 @@ import { AveragesWidget } from './widgets/AveragesWidget'
 import { RecentSolvesWidget } from './widgets/RecentSolvesWidget'
 import { SessionStatsWidget } from './widgets/SessionStatsWidget'
 
-const RecentTimesChart = lazy(() =>
-  import('./widgets/RecentTimesChart').then((m) => ({ default: m.RecentTimesChart })),
+const RecentAo5Chart = lazy(() =>
+  import('./widgets/RecentAo5Chart').then((m) => ({ default: m.RecentAo5Chart })),
 )
 
 const ScramblePreviewWidget = lazy(() =>
@@ -18,20 +18,20 @@ export function DesktopDashboard() {
 
   return (
     <div className="desktop-dashboard">
-      <aside className="widget-column" aria-label="Recent times, averages and scramble">
-        <div className="widget-grid-item">
-          <h3>Recent times</h3>
-          <Suspense fallback={<div style={{ height: '9rem' }} />}>
-            <RecentTimesChart />
-          </Suspense>
-        </div>
+      <aside className="widget-column" aria-label="Averages, recent Ao5 and scramble">
         <div className="widget-grid-item">
           <h3>Averages</h3>
           <AveragesWidget />
         </div>
-        <div className="widget-grid-item">
-          <h3>Scramble preview</h3>
-          <Suspense fallback={<div style={{ height: '13.5rem' }} />}>
+        <div className="widget-grid-item fill">
+          <h3>Recent Ao5</h3>
+          <Suspense fallback={<div className="widget-chart" />}>
+            <RecentAo5Chart />
+          </Suspense>
+        </div>
+        <div className="widget-grid-item fill">
+          <h3>Scramble</h3>
+          <Suspense fallback={<div className="widget-scramble" />}>
             <ScramblePreviewWidget />
           </Suspense>
         </div>
@@ -41,10 +41,10 @@ export function DesktopDashboard() {
       </section>
       <aside className="widget-column" aria-label="Session and recent solves">
         <div className="widget-grid-item">
-          <h3>{currentSession?.name ? `Session stats — ${currentSession.name}` : 'Session stats'}</h3>
+          <h3>{currentSession?.name || 'Session'}</h3>
           <SessionStatsWidget />
         </div>
-        <div className="widget-grid-item">
+        <div className="widget-grid-item fill">
           <h3>Recent solves</h3>
           <RecentSolvesWidget />
         </div>

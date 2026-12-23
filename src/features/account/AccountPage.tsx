@@ -176,7 +176,7 @@ export function AccountPage() {
                 <Alert tone="warning">Verify your email to enable sync.</Alert>
                 {resendError ? <Alert tone="error">{resendError}</Alert> : null}
                 {resendMessage ? <Alert tone="success" role="status">{resendMessage}</Alert> : null}
-                <Button type="button" variant="ghost" loading={resending} onClick={() => void sendVerification()}>
+                <Button type="button" loading={resending} onClick={() => void sendVerification()}>
                   Resend verification email
                 </Button>
               </div>
@@ -185,7 +185,7 @@ export function AccountPage() {
                 Email verified · sync enabled
               </p>
             )}
-            <Button type="button" variant="ghost" onClick={() => void logout()}>
+            <Button type="button" onClick={() => void logout()}>
               Log out
             </Button>
           </>
@@ -194,7 +194,7 @@ export function AccountPage() {
               <Link className="btn primary" to="/login">
                 Sign in
               </Link>
-              <Link className="btn ghost" to="/register">
+              <Link className="btn" to="/register">
                 Create account
               </Link>
             </div>
@@ -254,7 +254,7 @@ export function AccountPage() {
                 <span className={`sync-dot ${syncTone(syncStatus)}`} />
                 {SYNC_LABELS[syncStatus] ?? syncStatus}
               </span>
-              <Button type="button" variant="ghost" onClick={requestSync}>
+              <Button type="button" onClick={requestSync}>
                 Sync now
               </Button>
             </div>
@@ -308,7 +308,6 @@ export function AccountPage() {
                     </Button>
                     <Button
                       type="button"
-                      variant="ghost"
                       loading={rejectedAction === 'dismiss'}
                       disabled={rejectedAction !== null}
                       onClick={() => void handleRejected('dismiss')}
@@ -321,7 +320,7 @@ export function AccountPage() {
               </div>
             ) : null}
             <div className="row wrap">
-              <Button type="button" variant="ghost" loading={serverStatus === 'checking'} onClick={() => void checkServer()}>
+              <Button type="button" loading={serverStatus === 'checking'} onClick={() => void checkServer()}>
                 Check server
               </Button>
               {serverStatus === 'online' ? (
@@ -358,6 +357,9 @@ export function AccountPage() {
               onClose={() => setDeleteOpen(false)}
               footer={
                 <div className="row wrap">
+                  <Button type="button" onClick={() => setDeleteOpen(false)}>
+                    Cancel
+                  </Button>
                   <Button
                     type="button"
                     variant="danger"
@@ -366,9 +368,6 @@ export function AccountPage() {
                     onClick={() => void confirmDelete()}
                   >
                     Delete account
-                  </Button>
-                  <Button type="button" variant="ghost" onClick={() => setDeleteOpen(false)}>
-                    Cancel
                   </Button>
                 </div>
               }

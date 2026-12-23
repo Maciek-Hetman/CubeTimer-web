@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useUiScale } from './useUiScale'
 
-const MAX_PX = 30
+const MAX_PX = 24
 const MIN_PX = 11
 
 export function StatGrid({

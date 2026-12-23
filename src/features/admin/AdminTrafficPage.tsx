@@ -14,17 +14,12 @@ import {
 } from 'recharts'
 import { EmptyState } from '../../ui/EmptyState'
 import { Panel } from '../../ui/Panel'
+import { chartTooltipProps } from '../../ui/chartTooltip'
 import { scalePx, useUiScale } from '../../ui/useUiScale'
 import type { AdminContextType } from './AdminLayout'
 
-const chartTooltipStyle = {
-  background: 'var(--surface)',
-  border: '1px solid var(--border-strong)',
-  borderRadius: 'var(--radius-sm)',
-}
-// Series colours can be too faint to read as text, so tooltip and legend text stays ink.
-const chartTooltipItemStyle = { color: 'var(--text)' }
 const barCursor = { fill: 'var(--surface-muted)' }
+// Like tooltip text, legend text stays ink.
 const legendText = (value: unknown) => <span style={{ color: 'var(--text)' }}>{String(value)}</span>
 
 const REQUEST_TYPE_LABELS: Record<string, string> = {
@@ -40,6 +35,7 @@ const REQUEST_TYPE_LABELS: Record<string, string> = {
 export function AdminTrafficPage() {
   const { requests, requestTypes, loading } = useOutletContext<AdminContextType>()
   const uiScale = useUiScale()
+  const axis = { tickLine: false, axisLine: false, tick: { fill: 'var(--text-muted)', fontSize: scalePx(12, uiScale) } }
 
   const chartData = useMemo(() => {
     if (!requests || !requests.points) return []
@@ -102,12 +98,11 @@ export function AdminTrafficPage() {
                 <div className="admin-chart-canvas">
                   <ResponsiveContainer>
                     <BarChart data={typeData} layout="vertical" margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                      <XAxis type="number" stroke="var(--text-muted)" allowDecimals={false} />
-                      <YAxis type="category" dataKey="label" width={scalePx(84, uiScale)} stroke="var(--text-muted)" />
+                      <CartesianGrid horizontal={false} stroke="var(--border)" />
+                      <XAxis type="number" {...axis} allowDecimals={false} />
+                      <YAxis type="category" dataKey="label" width={scalePx(84, uiScale)} {...axis} />
                       <Tooltip
-                        contentStyle={chartTooltipStyle}
-                        itemStyle={chartTooltipItemStyle}
+                        {...chartTooltipProps}
                         cursor={barCursor}
                         formatter={(value) => [`${Number(value).toLocaleString()} requests`, undefined]}
                       />
@@ -149,16 +144,15 @@ export function AdminTrafficPage() {
             <div className="admin-chart-canvas">
               <ResponsiveContainer>
                 <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="bucket" tickFormatter={formatBucket} stroke="var(--text-muted)" minTickGap={24} />
-                  <YAxis width={scalePx(40, uiScale)} stroke="var(--text-muted)" allowDecimals={false} />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="bucket" tickFormatter={formatBucket} {...axis} minTickGap={scalePx(24, uiScale)} />
+                  <YAxis width={scalePx(40, uiScale)} {...axis} allowDecimals={false} />
                   <Tooltip
-                    contentStyle={chartTooltipStyle}
-                    itemStyle={chartTooltipItemStyle}
+                    {...chartTooltipProps}
                     cursor={barCursor}
                     labelFormatter={formatBucket}
                   />
-                  <Legend formatter={legendText} />
+                  <Legend wrapperStyle={{ fontSize: scalePx(12, uiScale) }} formatter={legendText} />
                   <Bar dataKey="status_2xx" name="2xx" stackId="status" fill="var(--chart-time)" />
                   <Bar dataKey="status_3xx" name="3xx" stackId="status" fill="var(--text-muted)" />
                   <Bar dataKey="status_4xx" name="4xx" stackId="status" fill="var(--text)" />
@@ -172,16 +166,15 @@ export function AdminTrafficPage() {
             <div className="admin-chart-canvas">
               <ResponsiveContainer>
                 <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="bucket" tickFormatter={formatBucket} stroke="var(--text-muted)" minTickGap={24} />
-                  <YAxis width={scalePx(48, uiScale)} stroke="var(--text-muted)" tickFormatter={(value: number) => `${value.toFixed(1)}`} />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="bucket" tickFormatter={formatBucket} {...axis} minTickGap={scalePx(24, uiScale)} />
+                  <YAxis width={scalePx(48, uiScale)} {...axis} tickFormatter={(value: number) => `${value.toFixed(1)}`} />
                   <Tooltip
-                    contentStyle={chartTooltipStyle}
-                    itemStyle={chartTooltipItemStyle}
+                    {...chartTooltipProps}
                     labelFormatter={formatBucket}
                     formatter={(value) => [`${Number(value).toFixed(2)} RPM`, undefined]}
                   />
-                  <Legend formatter={legendText} iconType="plainline" />
+                  <Legend wrapperStyle={{ fontSize: scalePx(12, uiScale) }} formatter={legendText} iconType="plainline" />
                   <Line
                     type="monotone"
                     dataKey="throughput_rpm"
@@ -199,16 +192,15 @@ export function AdminTrafficPage() {
             <div className="admin-chart-canvas">
               <ResponsiveContainer>
                 <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="bucket" tickFormatter={formatBucket} stroke="var(--text-muted)" minTickGap={24} />
-                  <YAxis width={scalePx(48, uiScale)} stroke="var(--text-muted)" domain={[0, 100]} tickFormatter={(value: number) => `${Math.round(value)}%`} />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="bucket" tickFormatter={formatBucket} {...axis} minTickGap={scalePx(24, uiScale)} />
+                  <YAxis width={scalePx(48, uiScale)} {...axis} domain={[0, 100]} tickFormatter={(value: number) => `${Math.round(value)}%`} />
                   <Tooltip
-                    contentStyle={chartTooltipStyle}
-                    itemStyle={chartTooltipItemStyle}
+                    {...chartTooltipProps}
                     labelFormatter={formatBucket}
                     formatter={(value) => [`${Number(value).toFixed(2)}%`, undefined]}
                   />
-                  <Legend formatter={legendText} iconType="plainline" />
+                  <Legend wrapperStyle={{ fontSize: scalePx(12, uiScale) }} formatter={legendText} iconType="plainline" />
                   <Line
                     type="monotone"
                     dataKey="success_rate"
@@ -234,16 +226,15 @@ export function AdminTrafficPage() {
             <div className="admin-chart-canvas">
               <ResponsiveContainer>
                 <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="bucket" tickFormatter={formatBucket} stroke="var(--text-muted)" minTickGap={24} />
-                  <YAxis width={scalePx(48, uiScale)} stroke="var(--text-muted)" tickFormatter={(value: number) => `${Math.round(value)}`} />
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="bucket" tickFormatter={formatBucket} {...axis} minTickGap={scalePx(24, uiScale)} />
+                  <YAxis width={scalePx(48, uiScale)} {...axis} tickFormatter={(value: number) => `${Math.round(value)}`} />
                   <Tooltip
-                    contentStyle={chartTooltipStyle}
-                    itemStyle={chartTooltipItemStyle}
+                    {...chartTooltipProps}
                     labelFormatter={formatBucket}
                     formatter={(value) => [`${Number(value).toFixed(1)} ms`, undefined]}
                   />
-                  <Legend formatter={legendText} iconType="plainline" />
+                  <Legend wrapperStyle={{ fontSize: scalePx(12, uiScale) }} formatter={legendText} iconType="plainline" />
                   <Line
                     type="monotone"
                     dataKey="average_duration_ms"

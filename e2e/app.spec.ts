@@ -154,10 +154,10 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
   expect(aoBox.y + aoBox.height).toBeLessThanOrEqual(widgetBox.y + widgetBox.height + 1)
 
   await expect(page.locator('.widget-grid-item h3')).toHaveText([
-    'Recent times',
     'Averages',
-    'Scramble preview',
-    /^Session stats/,
+    'Recent Ao5',
+    'Scramble',
+    'Session',
     'Recent solves',
   ])
   await page.goto('/settings')
@@ -166,7 +166,7 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
   await expect(page.locator('.sync-pill')).toHaveCount(0)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Timer', exact: true }).click()
   await expect(page.locator('.desktop-dashboard')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Recent times' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recent Ao5' }).first()).toBeVisible()
 })
 
 test('keeps local solves available while the API is offline', async ({ page }) => {
@@ -180,8 +180,13 @@ test('keeps local solves available while the API is offline', async ({ page }) =
 
 test('locks auth submit and merges guest data after a mocked sign-in', async ({ page }) => {
   let loginCalls = 0
+  let answerLogin = () => {}
+  const loginHeld = new Promise<void>((resolve) => {
+    answerLogin = resolve
+  })
   await page.route('**/v1/auth/login', async (route) => {
     loginCalls += 1
+    await loginHeld
     await route.fulfill({
       json: {
         access_token: 'access-1',
@@ -213,7 +218,12 @@ test('locks auth submit and merges guest data after a mocked sign-in', async ({ 
   await page.getByLabel('Email').fill('user@example.com')
   await page.getByLabel('Password').fill('supersecret1')
   const submit = page.getByRole('button', { name: 'Sign in' })
-  await Promise.all([submit.click(), submit.click()])
+  await submit.click()
+  // The login is still unanswered, so the form has to turn down a second click and Enter.
+  await expect(submit).toBeDisabled()
+  await submit.click({ force: true })
+  await page.getByLabel('Password').press('Enter')
+  answerLogin()
   await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page.locator('.sync-pill')).toBeVisible()
   expect(loginCalls).toBe(1)

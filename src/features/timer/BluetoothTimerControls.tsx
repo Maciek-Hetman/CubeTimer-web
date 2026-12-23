@@ -32,7 +32,7 @@ export function BluetoothTimerControls({ compact = false }: { compact?: boolean 
       </span>
       <Button
         type="button"
-        variant={connected ? 'ghost' : 'primary'}
+        variant={connected ? 'default' : 'primary'}
         loading={status === 'connecting'}
         onClick={() => void (connected ? disconnect() : connect())}
       >
