@@ -19,21 +19,25 @@ export function RecentAo5Chart() {
       .slice(0, SHOWN)
       .map((_, index) => ({ index: -index, ms: averageFromValues(times.slice(index, index + 5), 5) }))
       .toReversed()
-      .filter((point) => point.ms !== null)
+      .filter((point): point is { index: number; ms: number } => point.ms !== null)
   }, [recentSolves])
 
   if (data.length === 0) {
     return <p className="muted widget-empty">{recentSolves.length < 5 ? 'Starts after 5 solves' : 'Only DNF averages'}</p>
   }
 
-  const averages = data.map((point) => point.ms ?? 0)
+  const averages = data.map((point) => point.ms)
   const fastest = Math.min(...averages)
   const slowest = Math.max(...averages)
   // A single average, or equal ones, would otherwise leave the axis without a height.
   const margin = fastest === slowest ? 500 : 0
 
   return (
-    <div className="widget-chart">
+    <div
+      className="widget-chart"
+      role="img"
+      aria-label={`Ao5 over the last ${data.length} solves, from ${formatAverage(fastest)} to ${formatAverage(slowest)}`}
+    >
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 4, bottom: 8, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />
