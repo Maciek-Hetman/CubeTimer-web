@@ -33,16 +33,16 @@ export function AveragesWidget() {
       <thead>
         <tr>
           <th>Avg</th>
-          <th className="center">Current</th>
-          <th className="center">Best</th>
+          <th className="num">Current</th>
+          <th className="num">Best</th>
         </tr>
       </thead>
       <tbody>
         {WINDOWS.map((n) => (
           <tr key={n}>
             <td>Ao{n}</td>
-            <td className="center">{format(n, current(n))}</td>
-            <td className="center best-time">{format(n, best(n))}</td>
+            <td className="num">{format(n, current(n))}</td>
+            <td className="num best-time">{format(n, best(n))}</td>
           </tr>
         ))}
       </tbody>

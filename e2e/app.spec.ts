@@ -154,10 +154,10 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
   expect(aoBox.y + aoBox.height).toBeLessThanOrEqual(widgetBox.y + widgetBox.height + 1)
 
   await expect(page.locator('.widget-grid-item h3')).toHaveText([
-    'Recent times',
     'Averages',
-    'Scramble preview',
-    /^Session stats/,
+    'Recent times',
+    'Scramble',
+    'Session',
     'Recent solves',
   ])
   await page.goto('/settings')

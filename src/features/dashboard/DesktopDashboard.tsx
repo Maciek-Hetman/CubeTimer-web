@@ -18,7 +18,11 @@ export function DesktopDashboard() {
 
   return (
     <div className="desktop-dashboard">
-      <aside className="widget-column" aria-label="Recent times, averages and scramble">
+      <aside className="widget-column" aria-label="Averages, recent times and scramble">
+        <div className="widget-grid-item">
+          <h3>Averages</h3>
+          <AveragesWidget />
+        </div>
         <div className="widget-grid-item">
           <h3>Recent times</h3>
           <Suspense fallback={<div style={{ height: '9rem' }} />}>
@@ -26,11 +30,7 @@ export function DesktopDashboard() {
           </Suspense>
         </div>
         <div className="widget-grid-item">
-          <h3>Averages</h3>
-          <AveragesWidget />
-        </div>
-        <div className="widget-grid-item">
-          <h3>Scramble preview</h3>
+          <h3>Scramble</h3>
           <Suspense fallback={<div style={{ height: '13.5rem' }} />}>
             <ScramblePreviewWidget />
           </Suspense>
@@ -41,7 +41,7 @@ export function DesktopDashboard() {
       </section>
       <aside className="widget-column" aria-label="Session and recent solves">
         <div className="widget-grid-item">
-          <h3>{currentSession?.name ? `Session stats — ${currentSession.name}` : 'Session stats'}</h3>
+          <h3>{currentSession?.name || 'Session'}</h3>
           <SessionStatsWidget />
         </div>
         <div className="widget-grid-item">

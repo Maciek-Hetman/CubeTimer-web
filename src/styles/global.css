@@ -66,7 +66,7 @@ h1 {
 }
 
 h2 {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: 600;
   margin: 0;
 }
@@ -105,19 +105,19 @@ h2 {
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
   min-height: var(--header-height);
-  padding: var(--space-1) var(--space-4);
-  padding-top: calc(var(--space-1) + var(--safe-top));
-  background: var(--surface);
+  padding: 0 var(--space-5);
+  padding-top: var(--safe-top);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
 .header-nav {
   display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-left: auto;
+  gap: var(--space-5);
+  align-self: stretch;
+  align-items: stretch;
 }
 
 .header-actions {
@@ -125,6 +125,7 @@ h2 {
   align-items: center;
   gap: var(--space-2);
   min-height: 2.25rem;
+  margin-left: auto;
 }
 
 .nav-icon {
@@ -136,32 +137,38 @@ h2 {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-height: 2.25rem;
-  padding: 0 0.75rem;
-  border-radius: var(--radius-sm);
-  color: var(--text);
+  color: var(--text-muted);
   text-decoration: none;
   font-weight: 500;
-  transition: background-color var(--duration) var(--ease);
+  transition: color var(--duration) var(--ease);
+}
+
+/* The words are enough next to each other; the icons are for the bottom nav. */
+.header-nav .nav-icon {
+  display: none;
 }
 
 .header-nav a:hover {
-  background: var(--surface-muted);
+  color: var(--text);
 }
 
 .header-nav a.active,
 .bottom-nav a.active {
-  font-weight: 600;
+  color: var(--text);
 }
 
-/* Only the label, so the line doesn't run under the icon. */
-.header-nav a.active > span,
-.bottom-nav a.active > span {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
+/* The current page's marker sits on the edge the nav shares with the page. */
+.header-nav a.active::after,
+.bottom-nav a.active::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--text);
+}
+
+.bottom-nav a.active::before {
+  inset: -1px 25% auto;
 }
 
 .app-brand {
@@ -179,20 +186,24 @@ h2 {
   width: 100%;
   max-width: 70rem;
   margin: 0 auto;
-  padding: var(--space-4);
+  padding: var(--space-5) var(--space-4);
   padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + var(--space-4));
+}
+
+.app-main > .sync-pill {
+  margin-left: -0.625rem;
 }
 
 .app-main.desktop-timer {
   max-width: none;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
 
 .app-main.auth-route,
-.app-main.has-header {
-  padding-bottom: var(--space-5);
+.app-main.has-header:not(.desktop-timer) {
+  padding-bottom: 3rem;
 }
 
 .app-footer {
@@ -273,6 +284,11 @@ h2 {
   .app-footer {
     justify-content: center;
   }
+
+  .app-footer > span {
+    flex-basis: 100%;
+    text-align: center;
+  }
 }
 
 .bottom-nav {
@@ -280,12 +296,13 @@ h2 {
   inset: auto 0 0;
   display: flex;
   padding-bottom: var(--safe-bottom);
-  background: var(--surface);
+  background: var(--bg);
   border-top: 1px solid var(--border);
   z-index: 40;
 }
 
 .bottom-nav a {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -294,7 +311,7 @@ h2 {
   justify-content: center;
   gap: 0.125rem;
   min-height: var(--nav-height);
-  color: var(--text);
+  color: var(--text-muted);
   text-decoration: none;
   font-size: var(--text-xs);
   font-weight: 500;
@@ -334,8 +351,8 @@ h2 {
   flex-wrap: wrap;
   gap: 0.125rem;
   padding: 0.1875rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--control);
 }
 
 .field > .segmented {
@@ -345,9 +362,9 @@ h2 {
 .segmented .btn {
   min-height: 2rem;
   padding: 0 0.75rem;
-  border-color: transparent;
   background: transparent;
   color: var(--text-muted);
+  border-radius: 0.375rem;
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -399,15 +416,8 @@ h2 {
 }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-}
-
-.panel-muted {
-  background: var(--surface-muted);
-  border-color: transparent;
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--border);
 }
 
 .muted {
@@ -456,10 +466,13 @@ h2 {
 
 .page-header {
   display: flex;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-2);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.page-header + .panel {
+  border-top: none;
+  padding-top: 0;
 }
 
 .page-header p {
@@ -478,8 +491,8 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid var(--border-strong);
-  background: transparent;
+  border: 0;
+  background: var(--control);
   border-radius: var(--radius-sm);
   padding: 0.5rem 1rem;
   min-height: 2.5rem;
@@ -488,35 +501,37 @@ h2 {
   color: var(--text);
   transition:
     background-color var(--duration) var(--ease),
-    border-color var(--duration) var(--ease);
+    color var(--duration) var(--ease);
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--surface-muted);
+  background: var(--control-hover);
 }
 
 .btn.primary {
-  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
 
 .btn.primary:hover:not(:disabled) {
-  border-color: var(--accent-hover);
   background: var(--accent-hover);
 }
 
 .btn.danger {
-  border-color: var(--danger);
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
 .btn.danger:hover:not(:disabled) {
-  background: var(--danger-soft);
+  background: color-mix(in srgb, var(--danger) 20%, var(--bg));
 }
 
 .btn.ghost {
-  border-color: transparent;
+  background: transparent;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--control);
 }
 
 .btn.icon {
@@ -560,8 +575,8 @@ input[type='text'],
 input[type='email'],
 input[type='password'],
 input[type='number'] {
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
+  border: 1px solid var(--border-field);
+  background: transparent;
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.75rem;
   min-height: 2.5rem;
@@ -572,6 +587,7 @@ input[type='number'] {
 .field input:focus,
 .field textarea:focus {
   outline: none;
+  border-color: var(--border-strong);
   box-shadow: 0 0 0 1px var(--border-strong);
 }
 
@@ -651,7 +667,7 @@ input[type='range']::-moz-range-thumb {
   width: 2.25rem;
   height: 1.25rem;
   margin: 0;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-field);
   border-radius: 999px;
   background: transparent;
   position: relative;
@@ -665,7 +681,7 @@ input[type='range']::-moz-range-thumb {
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 50%;
-  background: var(--border-strong);
+  background: var(--border-field);
   top: calc(50% - 0.375rem);
   left: 0.1875rem;
   transition: transform var(--duration) var(--ease);
@@ -694,19 +710,19 @@ input[type='range']::-moz-range-thumb {
 .alert {
   margin: 0;
   padding: 0.625rem 0.75rem;
-  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
   border-radius: var(--radius-sm);
 }
 
 .alert.error {
-  border-color: var(--danger);
   background: var(--danger-soft);
   color: var(--danger);
 }
 
 .empty-state {
+  align-items: center;
   text-align: center;
-  padding: var(--space-5) var(--space-4);
+  padding: 4rem var(--space-4);
 }
 
 .empty-state h2,
@@ -736,17 +752,38 @@ input[type='range']::-moz-range-thumb {
   max-height: min(80dvh, 45rem);
   overflow: auto;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.25rem;
+  padding: var(--space-5);
   box-shadow: var(--overlay-shadow);
+}
+
+.dialog > .row:last-child {
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}
+
+/* The last step before something is gone for good. */
+.dialog .btn.danger,
+.dialog .btn.danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--on-accent);
+}
+
+@media (max-width: 520px) {
+  .dialog > .row:last-child .btn {
+    flex: 1;
+  }
 }
 
 .timer-page {
   width: 100%;
   max-width: 45rem;
   margin: 0 auto;
-  min-height: calc(100dvh - 8.75rem);
+  min-height: calc(100dvh - var(--nav-height) - var(--safe-bottom) - 2 * var(--space-5));
+}
+
+.app-main.has-header .timer-page:not(.desktop) {
+  min-height: calc(100dvh - var(--header-height) - 1px - var(--space-5) - 3rem);
 }
 
 .timer-page.desktop {
@@ -754,11 +791,12 @@ input[type='range']::-moz-range-thumb {
   max-width: none;
   min-height: 0;
   height: 100%;
+  padding: var(--space-4) var(--space-5) var(--space-5);
 }
 
 .timer-display {
   font-weight: 700;
-  font-size: clamp(4.25rem, 20vw, 7rem);
+  font-size: clamp(4.25rem, 24vw, 9rem);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -771,7 +809,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .timer-page.desktop .timer-display {
-  font-size: clamp(5rem, 11vw, 9rem);
+  font-size: clamp(6rem, 13vw, 13rem);
 }
 
 .timer-display:focus-visible {
@@ -829,31 +867,16 @@ body.timer-keys .timer-display:focus-visible {
   font-weight: 600;
 }
 
-.timer-toolbar-wrap {
-  container-type: inline-size;
-}
-
 .timer-toolbar {
-  --event-select-width: 5.75rem;
+  --event-select-width: 6.5rem;
   --device-select-width: 8rem;
-  /* Width of the selector group; both side columns use it so the scramble stays centered. */
-  --toolbar-side-width: calc(var(--event-select-width) + var(--device-select-width) + var(--space-2));
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'controls refresh'
     'scramble scramble';
-  gap: var(--space-2);
+  gap: var(--space-4) var(--space-2);
   align-items: stretch;
-}
-
-/* Wide enough for one row: equal side columns keep the scramble centered.
-   rem here is the (scaled) root font size, unlike in @media, so the breakpoint scales with the toolbar. */
-@container (min-width: 62.5rem) {
-  .timer-toolbar {
-    grid-template-columns: var(--toolbar-side-width) minmax(0, 1fr) var(--toolbar-side-width);
-    grid-template-areas: 'controls scramble refresh';
-  }
 }
 
 .timer-toolbar-controls {
@@ -889,17 +912,37 @@ body.timer-keys .timer-display:focus-visible {
 .scramble {
   font-family: var(--mono);
   text-align: center;
-  line-height: 1.35;
+  line-height: 1.5;
   word-break: break-word;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-wrap: balance;
   flex: 0 1 auto;
   min-width: 0;
   margin-inline: auto;
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
+}
+
+.scramble.long {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.scramble-move {
+  white-space: nowrap;
+}
+
+.timer-page.desktop .scramble {
+  max-width: 48rem;
+  font-size: 1.375rem;
+}
+
+.timer-page.desktop .scramble.long {
+  font-size: 1.125rem;
 }
 
 .chip {
-  border: 1px solid var(--border);
+  background: var(--control);
   border-radius: 999px;
   padding: 0.25rem 0.625rem;
   font-size: var(--text-sm);
@@ -978,8 +1021,7 @@ body.timer-keys .timer-display:focus-visible {
 
 .desktop-dashboard {
   display: grid;
-  grid-template-columns: minmax(13.75rem, 17.5rem) minmax(0, 1fr) minmax(13.75rem, 17.5rem);
-  gap: var(--space-3);
+  grid-template-columns: 17rem minmax(0, 1fr) 17rem;
   flex: 1;
 }
 
@@ -994,8 +1036,13 @@ body.timer-keys .timer-display:focus-visible {
 .widget-column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   min-width: 0;
+  border-right: 1px solid var(--border);
+}
+
+.desktop-center + .widget-column {
+  border-right: none;
+  border-left: 1px solid var(--border);
 }
 
 .widget-column,
@@ -1012,14 +1059,15 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .widget-grid-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.875rem 1rem;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.widget-grid-item + .widget-grid-item {
+  border-top: 1px solid var(--border);
 }
 
 .widget-grid-item h3 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   font-size: var(--text-md);
   font-weight: 600;
 }
@@ -1038,8 +1086,9 @@ body.timer-keys .timer-display:focus-visible {
 .data-table th {
   text-align: left;
   color: var(--text-muted);
-  font-weight: 600;
-  padding: 0.1875rem 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 0 0 0.375rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1054,7 +1103,7 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .data-table td {
-  padding: 0.1875rem 0;
+  padding: 0.3125rem 0;
   font-variant-numeric: tabular-nums;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
 }
@@ -1074,13 +1123,11 @@ body.timer-keys .timer-display:focus-visible {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-4) var(--space-3);
 }
 
 .stat-card {
-  background: var(--surface-muted);
-  border-radius: var(--radius-sm);
-  padding: 0.625rem 0.75rem;
+  min-width: 0;
 }
 
 .stat-card .muted {
@@ -1098,16 +1145,11 @@ body.timer-keys .timer-display:focus-visible {
   font-size: var(--text-xl);
 }
 
-.widget-grid-item .stat-card {
-  padding: 0;
-  background: none;
-}
-
 .recent-solves {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  margin: 0;
+  margin-inline: -0.375rem;
+  margin-block: 0;
   padding: 0;
   list-style: none;
 }
@@ -1115,17 +1157,28 @@ body.timer-keys .timer-display:focus-visible {
 .recent-solve-row {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
   min-width: 0;
-  padding: 1px 0;
+  padding: 1px 0.125rem 1px 0.375rem;
+  border-radius: var(--radius-sm);
+}
+
+.recent-solve-row:hover {
+  background: var(--surface-muted);
+}
+
+/* Ten rows of buttons drown the times. The latest solve, the one usually corrected, keeps its own. */
+@media (hover: hover) {
+  .recent-solve-row:not(:first-child, :hover, :focus-within) .btn {
+    opacity: 0;
+  }
 }
 
 .recent-solve-number {
-  width: 1.75rem;
+  width: 2rem;
   flex-shrink: 0;
   color: var(--text-muted);
   font-size: var(--text-xs);
-  text-align: right;
 }
 
 .recent-solve-time {
@@ -1155,8 +1208,9 @@ body.timer-keys .timer-display:focus-visible {
   min-width: 2rem;
   min-height: 1.75rem;
   padding: 0.25rem 0.5rem;
-  border-color: transparent;
+  border-radius: 0.375rem;
   color: var(--text-muted);
+  background: transparent;
   font-size: var(--text-xs);
 }
 
@@ -1166,7 +1220,6 @@ body.timer-keys .timer-display:focus-visible {
 
 .solve-controls .btn.active,
 .solve-controls .btn.active:hover:not(:disabled) {
-  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -1183,28 +1236,19 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .session-list {
-  gap: var(--space-3);
+  gap: 0;
 }
 
 .session-group {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  transition: border-color var(--duration) var(--ease);
-}
-
-.session-group:hover,
-.session-group.expanded {
-  border-color: var(--border-strong);
+  border-top: 1px solid var(--border);
 }
 
 .session-group-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-4) 0;
   cursor: pointer;
   user-select: none;
 }
@@ -1216,7 +1260,7 @@ body.timer-keys .timer-display:focus-visible {
 
 .session-group-title h3 {
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1238,7 +1282,7 @@ body.timer-keys .timer-display:focus-visible {
 
 .session-group-stats {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .session-stat {
@@ -1250,7 +1294,7 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .session-stat-value {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -1266,11 +1310,18 @@ body.timer-keys .timer-display:focus-visible {
   margin-left: auto;
 }
 
+.session-group-actions .btn {
+  color: var(--text-muted);
+}
+
+.session-group-actions .btn:hover:not(:disabled) {
+  color: var(--text);
+}
+
 .session-group-solves {
-  margin: 0;
-  padding: var(--space-1) var(--space-2) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 0 var(--space-4);
   list-style: none;
-  border-top: 1px solid var(--border);
 }
 
 .session-group-solves > li.muted {
@@ -1282,21 +1333,18 @@ body.timer-keys .timer-display:focus-visible {
   grid-template-columns: 2.25rem minmax(4.5rem, auto) 1fr auto;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-2);
+  padding: 0.375rem var(--space-2);
   border-radius: var(--radius-sm);
-}
-
-.history-row + .history-row {
-  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .history-row:hover {
   background: var(--surface-muted);
 }
 
-/* The hovered row already has the usual hover color, so its buttons need a stronger one. */
-.history-row .btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 14%, var(--surface-muted));
+/* The hovered row is tinted, so its buttons need the stronger hover color. */
+.history-row .btn:hover:not(:disabled),
+.recent-solve-row .btn:hover:not(:disabled) {
+  background: var(--control-hover);
 }
 
 .history-index {
@@ -1428,12 +1476,19 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 @media (max-width: 520px) {
-  .session-group-header {
-    padding: var(--space-3);
+  .session-group-title {
+    flex-basis: 0;
+  }
+
+  .session-group-stats {
+    order: 1;
+    flex-basis: 100%;
   }
 
   .session-stat {
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.25rem;
   }
 
   .history-row {
@@ -1462,11 +1517,16 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .auth-layout {
-  width: min(26.25rem, 100%);
+  width: min(22rem, 100%);
   margin: 3rem auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.auth-layout > .panel {
+  border-top: none;
+  padding: 0;
 }
 
 .auth-layout .app-brand {
@@ -1537,14 +1597,70 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .narrow-page {
-  max-width: 37.5rem;
+  max-width: 42rem;
   margin: 0 auto;
   width: 100%;
 }
 
+.narrow-page > .panel.stack,
+.narrow-page > .panel .stack {
+  align-items: stretch;
+}
+
+.narrow-page > .panel > h2 {
+  font-size: var(--text-lg);
+}
+
+.narrow-page .stack > .btn {
+  align-self: flex-start;
+}
+
 .settings-section {
-  gap: var(--space-4);
+  gap: 0;
+  padding-bottom: var(--space-4);
   scroll-margin-top: calc(var(--header-height) + var(--space-4));
+}
+
+.settings-section > h2 {
+  margin-bottom: var(--space-2);
+}
+
+/* A setting per row: what it is on the left, its control on the right. */
+.settings-section > .field,
+.settings-section > .switch {
+  padding: var(--space-3) 0;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.settings-section > .switch {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.settings-section .switch-copy small {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+@media (min-width: 600px) {
+  .settings-section > .field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .settings-section > .field > .custom-select-container,
+  .settings-section > .field > input {
+    flex: 0 0 16rem;
+    width: 16rem;
+  }
+
+  .settings-section > .field > .segmented {
+    align-self: center;
+  }
 }
 
 .bt-timer-status {
@@ -1567,7 +1683,7 @@ body.timer-keys .timer-display:focus-visible {
    The All tab has what events share: an overview, the activity calendar and the per-event breakdown. */
 .stats-layout {
   display: grid;
-  gap: var(--space-4);
+  gap: 0 3rem;
   transition: opacity var(--duration) var(--ease);
 }
 
@@ -1615,11 +1731,17 @@ body.timer-keys .timer-display:focus-visible {
 .stats-events {
   display: inline-flex;
   flex-wrap: wrap;
-  align-self: flex-start;
   gap: 0.125rem;
   padding: 0.1875rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--control);
+}
+
+@media (max-width: 520px) {
+  .stats-events a {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
 }
 
 .stats-events a {
@@ -1627,7 +1749,7 @@ body.timer-keys .timer-display:focus-visible {
   align-items: center;
   min-height: 2rem;
   padding: 0 0.875rem;
-  border-radius: var(--radius-sm);
+  border-radius: 0.375rem;
   color: var(--text);
   font-weight: 500;
   text-decoration: none;
@@ -1653,7 +1775,7 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .stats-events a:hover {
-  background: var(--surface-muted);
+  background: var(--control-hover);
 }
 
 .stats-events a[aria-current='page'] {
@@ -1699,7 +1821,7 @@ body.timer-keys .timer-display:focus-visible {
 /* Sized off the list (cqi), so a minute-long time like 1:02.34 still fits its column. */
 .stats-headline-value {
   font-size: 2.25rem;
-  font-size: clamp(1.375rem, 8.5cqi, 2.75rem);
+  font-size: clamp(1.5rem, 10cqi, 3.5rem);
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -1722,8 +1844,7 @@ body.timer-keys .timer-display:focus-visible {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-3) var(--space-2);
   margin: 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
 }
 
 .stats-compact dt {
@@ -1875,17 +1996,11 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .stats-all-time h2 {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
+  min-width: 5rem;
 }
 
 .stats-all-time .stat-grid {
   grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-}
-
-.stats-all-time .stat-card {
-  padding: 0;
-  background: none;
 }
 
 .stats-rate-count {
@@ -1911,7 +2026,6 @@ body.timer-keys .timer-display:focus-visible {
 .stats-all {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
 }
 
 .stats-overview {

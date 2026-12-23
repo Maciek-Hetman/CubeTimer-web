@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti'
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSettings } from '../../contexts/SettingsContext'
 import { useBluetoothTimer } from '../../contexts/BluetoothTimerContext'
 import { useWiredTimer } from '../../contexts/WiredTimerContext'
@@ -580,13 +580,13 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
               ]}
             />
           </div>
-          <span className="scramble">
+          <span className={`scramble${scramble && scramble.length > LONG_SCRAMBLE ? ' long' : ''}`}>
             {scrambleState === 'loading' ? (
               <span className="muted">Generating scramble…</span>
             ) : scrambleState === 'error' ? (
               <span role="alert">Could not generate scramble</span>
             ) : (
-              scramble
+              <ScrambleMoves scramble={scramble} />
             )}
           </span>
           <Button
@@ -649,6 +649,22 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
       {notice ? <Toast>{notice}</Toast> : null}
     </div>
   )
+}
+
+/** Megaminx and big-cube scrambles, in characters. They get smaller text. */
+const LONG_SCRAMBLE = 150
+
+/** Keeps each move whole: a line may otherwise break after a hyphen, inside Megaminx's "R--". */
+function ScrambleMoves({ scramble }: { scramble: string | null }) {
+  if (!scramble?.includes('-')) {
+    return scramble
+  }
+  return scramble.split(/\s+/).map((move, index) => (
+    <Fragment key={index}>
+      {index > 0 ? ' ' : null}
+      <span className="scramble-move">{move}</span>
+    </Fragment>
+  ))
 }
 
 function bestWithNew(prev: number | null, solve: Solve): number | null {
