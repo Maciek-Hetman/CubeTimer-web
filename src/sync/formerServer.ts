@@ -17,6 +17,7 @@ function isFormerServerCursor(cursor: number): boolean {
 /**
  * Hands the data of an account whose session was rejected over to `guestOwnerId` if the account is
  * gone for good. Any other account keeps its data: signing in again brings it back.
+ * This is automatic on purpose. Otherwise everyone's solves disappear when the new server starts.
  */
 export async function keepFormerServerData(ownerId: string, guestOwnerId: string): Promise<void> {
   if (isFormerServerCursor(await getCursor(ownerId))) {

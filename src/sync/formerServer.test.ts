@@ -54,6 +54,14 @@ describe('data of the former server', () => {
     expect(await db.solves.get(kept.id)).toMatchObject({ sessionId: live.id, version: 0 })
   })
 
+  it('starts at the last change id below those of the current server', async () => {
+    // CubeSync's first change id is 1,000,000,001. Its own tests hold it to that.
+    await setCursor('last-old', 1_000_000_000)
+    await setCursor('first-new', 1_000_000_001)
+    await db.solves.bulkPut([solveOf('last-old'), solveOf('first-new')])
+    expect(await findFormerServerData('current')).toEqual({ ownerIds: ['last-old'], solves: 1 })
+  })
+
   it('does not include guests, current accounts, deleted solves, or accounts of the current server', async () => {
     await setCursor('current', 5)
     await setCursor('new-server', 1_000_000_001)

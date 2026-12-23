@@ -23,6 +23,9 @@ export function FormerServerPanel() {
     }, [ownerId]) ?? 0
 
   async function claim() {
+    if (!ownerId) {
+      return
+    }
     setClaiming(true)
     setError('')
     try {
