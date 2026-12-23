@@ -6,7 +6,11 @@ import { getCursor } from './syncEngine'
 /**
  * CubeSync lost its database when it moved to a new server, and every account with it. The new
  * server numbers changes from here, so an owner with a lower cursor had an account on the old one.
- * CubeSync guarantees the number: a migration sets it, a test checks it, and restores preserve it.
+ *
+ * UNVERIFIED here: this repo cannot check the value, and the API exposes no field to derive it from.
+ * It must equal the first cursor the CubeSync migration issues on the new server (CubeSync repo:
+ * the migration that seeds the change counter). If that changes, update this or live accounts will
+ * be treated as gone. Prefer a server-provided floor (e.g. from a health endpoint) once one exists.
  */
 const FIRST_CURSOR = 1_000_000_001
 
