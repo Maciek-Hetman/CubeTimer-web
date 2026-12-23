@@ -9,6 +9,15 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.5.2',
+    date: '2026-12-23',
+    changes: [
+      'CubeTimer has a new address, cubetimer.dev, and a new server. Accounts could not be carried over, so please create yours again.',
+      'Browsers save solves separately for each address. Solves saved at cubetimer.cc are still in your browser, but they do not show up at cubetimer.dev.',
+      'If you were signed out before this update, the Account page offers to restore your solves.',
+    ],
+  },
+  {
     version: 'v0.5.1',
     date: '2026-10-08',
     changes: [

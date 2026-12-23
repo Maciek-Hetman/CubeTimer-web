@@ -4,6 +4,9 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { db } from '../../data/db'
+import { newSolve } from '../../data/repositories/solves'
+import { setCursor } from '../../sync/syncEngine'
 import { AccountPage } from './AccountPage'
 
 const mocks = vi.hoisted(() => ({
@@ -14,10 +17,12 @@ const mocks = vi.hoisted(() => ({
   rejectedCount: 0 as number,
   dismissAllRejected: vi.fn(),
   retryRejected: vi.fn(),
+  requestSync: vi.fn(),
 }))
 
 vi.mock('../../app/AppContext', () => ({
   useApp: () => ({
+    ownerId: mocks.user?.id ?? 'guest:1',
     user: mocks.user,
     logout: vi.fn(),
     deleteAccount: mocks.deleteAccount,
@@ -31,7 +36,7 @@ vi.mock('../../app/AppContext', () => ({
     lastSyncedAt: null,
     deviceName: 'Test Device',
     deviceId: 'dev-1',
-    requestSync: vi.fn(),
+    requestSync: mocks.requestSync,
   }),
 }))
 
@@ -75,6 +80,27 @@ describe('AccountPage', () => {
     expect(screen.getByText('Pending changes')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
     expect(screen.getByText('Test Device')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['an account', signedIn, 'Add to my account', 'u1', 1],
+    ['a guest', null, 'Restore on this device', 'guest:1', 0],
+  ])('restores solves of the former server for %s', async (_name, user, button, ownerId, syncs) => {
+    mocks.user = user
+    mocks.requestSync.mockReset()
+    await setCursor('u-former', 42)
+    const solve = newSolve({
+      ownerId: 'u-former', sessionId: null, durationMs: 9000, penalty: 'none', scramble: 'R', event: '3x3',
+    })
+    await db.solves.put({ ...solve, version: 3 })
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: button }))
+    await waitFor(() => expect(screen.queryByText('Solves from the old server')).not.toBeInTheDocument())
+    expect(await screen.findByText('1 solve was restored.')).toBeInTheDocument()
+    expect(await db.solves.get(solve.id)).toMatchObject({ ownerId, version: 0 })
+    expect(mocks.requestSync).toHaveBeenCalledTimes(syncs)
+    await db.solves.clear()
+    await db.outbox.clear()
   })
 
   it('submits the password change to the account endpoint', async () => {
