@@ -17,7 +17,11 @@ export function RecentAo5Chart() {
     const times = recentSolves.map(effectiveTimeMs)
     return times
       .slice(0, SHOWN)
-      .map((_, index) => ({ index: -index, ms: averageFromValues(times.slice(index, index + 5), 5) }))
+      .map((_, index) => ({
+        index: -index,
+        // A window cut short by the end of the recent solves has no average.
+        ms: index + 5 > times.length ? null : averageFromValues(times.slice(index, index + 5), 5),
+      }))
       .toReversed()
       .filter((point): point is { index: number; ms: number } => point.ms !== null)
   }, [recentSolves])
