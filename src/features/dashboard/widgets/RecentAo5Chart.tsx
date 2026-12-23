@@ -23,7 +23,7 @@ export function RecentAo5Chart() {
   }, [recentSolves])
 
   if (data.length === 0) {
-    return <p className="muted widget-empty">{recentSolves.length < 5 ? 'Starts after 5 solves' : 'Only DNF averages'}</p>
+    return <p className="muted widget-empty">{recentSolves.length < 5 ? 'Starts after 5 solves' : 'Only DNF averages in the last solves'}</p>
   }
 
   const averages = data.map((point) => point.ms)

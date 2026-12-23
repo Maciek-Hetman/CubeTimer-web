@@ -19,7 +19,7 @@ export function RecentSolvesWidget() {
   }
   return (
     <>
-      <div className="widget-scroll">
+      <div className="widget-scroll" role="region" aria-label="Recent solves" tabIndex={0}>
       <ul className="recent-solves">
         {recent.map((solve, index) => {
           const time = effectiveTimeMs(solve) ?? Infinity
