@@ -19,6 +19,7 @@ import {
 import { db, getMeta, getOrCreateSettings } from '../data/db'
 import { listSessions, putSession } from '../data/repositories/sessions'
 import { nowIso } from '../domain/models'
+import { keepFormerServerData } from '../sync/formerServer'
 import { adoptGuestData } from '../sync/guestMerge'
 import { lastSyncKey } from '../sync/syncEngine'
 import { isTokenExpired } from '../sync/syncPolicy'
@@ -96,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [activateOwner, applyTokens],
   )
 
-  const transitionToGuest = useCallback(async () => {
+  const transitionToGuest = useCallback(async (rejectedOwnerId?: string) => {
     await clearAuth()
     setAccessToken(null)
     setUser(null)
@@ -106,6 +107,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let guest = await getCurrentOwnerId()
     if (!isGuestOwner(guest)) {
       guest = await createFreshGuestOwner()
+    }
+    if (rejectedOwnerId) {
+      try {
+        await keepFormerServerData(rejectedOwnerId, guest)
+      } catch {
+        // Signing out must complete. The data stays with its owner, and the Account page offers it.
+      }
     }
     await getOrCreateSettings(guest)
     setOwnerId(guest)
@@ -153,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         // Sign out only if the rejected token is still current; if not, it was replaced meanwhile.
         if (isRefreshRejected(error) && (await getStoredRefreshToken()) === token) {
-          await transitionToGuest()
+          await transitionToGuest(currentUserId ?? storedUser?.id)
         }
         throw error
       }

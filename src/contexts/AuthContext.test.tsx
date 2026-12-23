@@ -7,6 +7,8 @@ import * as authApi from '../api/auth'
 import { ApiError, type AuthSession, type User } from '../api/types'
 import { clearAuth, saveAuth, setCurrentOwnerId } from '../app/profile'
 import { db, getMeta } from '../data/db'
+import { newSolve } from '../data/repositories/solves'
+import { setCursor } from '../sync/syncEngine'
 import { AuthProvider } from './AuthProvider'
 import { useAuth } from './AuthContext'
 
@@ -265,6 +267,38 @@ describe('AuthContext & AuthProvider', () => {
     expect(result.current.ownerId).toMatch(/^guest:/)
     expect(await getMeta('auth.refresh', null)).toBeNull()
     expect(await getMeta('auth.user', null)).toBeNull()
+  })
+
+  it.each([
+    ['keeps the solves of an account lost with the former server visible', 5000, 1],
+    ['leaves the solves of an account that still exists with that account', 1_000_000_005, 0],
+  ])('when the session is rejected, %s', async (_name, cursor, guestSolves) => {
+    await seedStoredSession()
+    await setCursor(storedUser.id, cursor)
+    await db.solves.put({
+      ...newSolve({
+        ownerId: storedUser.id, sessionId: null, durationMs: 9000, penalty: 'none', scramble: 'R', event: '3x3',
+      }),
+      version: 4,
+    })
+    vi.mocked(authApi.refresh).mockRejectedValueOnce(new ApiError(401, 'invalid_refresh_token', 'invalid'))
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => <AuthProvider>{children}</AuthProvider>,
+    })
+    await waitFor(() => expect(result.current.ready).toBe(true))
+
+    expect(result.current.ownerId).toMatch(/^guest:/)
+    expect(await db.solves.where('ownerId').equals(result.current.ownerId).count()).toBe(guestSolves)
+    expect(await db.solves.where('ownerId').equals(storedUser.id).count()).toBe(1 - guestSolves)
+
+    // Signing up again gives the same person a new id.
+    vi.mocked(authApi.login).mockResolvedValueOnce({
+      access_token: 'acc', refresh_token: 'ref', token_type: 'Bearer', expires_in: 900, user: { ...storedUser, id: 'u-new' },
+    })
+    await act(() => result.current.login(storedUser.email, 'password-123'))
+    const queued = await db.outbox.where('ownerId').equals('u-new').toArray()
+    expect(queued.map((mutation) => mutation.baseVersion)).toEqual(Array(guestSolves).fill(0))
   })
 
   describe('with other tabs sharing the stored session', () => {

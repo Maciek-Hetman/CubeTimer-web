@@ -1,0 +1,49 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { useApp } from '../../app/AppContext'
+import { claimFormerServerData, findFormerServerData } from '../../sync/formerServer'
+import { Alert } from '../../ui/Alert'
+import { Button } from '../../ui/Button'
+import { Panel } from '../../ui/Panel'
+
+/** Offers solves of accounts that were lost with the former server. Renders nothing without any. */
+export function FormerServerPanel() {
+  const { ownerId, user, requestSync } = useApp()
+  const [claiming, setClaiming] = useState(false)
+  const [error, setError] = useState('')
+  const solves = useLiveQuery(async () => (ownerId ? (await findFormerServerData(ownerId)).solves : 0), [ownerId]) ?? 0
+
+  async function claim() {
+    setClaiming(true)
+    setError('')
+    try {
+      await claimFormerServerData(ownerId)
+      if (user) {
+        requestSync()
+      }
+    } catch {
+      setError('Could not restore these solves')
+    } finally {
+      setClaiming(false)
+    }
+  }
+
+  if (solves === 0) {
+    return null
+  }
+  return (
+    <Panel className="stack">
+      <h2>Solves from the old server</h2>
+      <p className="muted" style={{ margin: 0 }}>
+        {solves === 1 ? '1 solve' : `${solves} solves`} on this device belonged to an account on our old server, which no
+        longer exists. Restore {solves === 1 ? 'it' : 'them'} only if that account was yours.
+      </p>
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div>
+        <Button type="button" variant="primary" loading={claiming} onClick={() => void claim()}>
+          {user ? 'Add to my account' : 'Restore on this device'}
+        </Button>
+      </div>
+    </Panel>
+  )
+}

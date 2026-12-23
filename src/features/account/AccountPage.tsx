@@ -12,6 +12,7 @@ import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { PageHeader } from '../../ui/PageHeader'
 import { Panel } from '../../ui/Panel'
+import { FormerServerPanel } from './FormerServerPanel'
 
 function timeAgo(iso: string, nowMs: number): string {
   const seconds = Math.max(0, Math.round((nowMs - new Date(iso).getTime()) / 1000))
@@ -199,6 +200,8 @@ export function AccountPage() {
             </div>
         )}
       </Panel>
+
+      <FormerServerPanel />
 
       {user ? (
         <>

@@ -1,0 +1,54 @@
+import { isGuestOwner } from '../app/profile'
+import { db } from '../data/db'
+import { adoptGuestData } from './guestMerge'
+import { cursorKey, getCursor } from './syncEngine'
+
+/**
+ * CubeSync lost its database when it moved to a new server, and every account with it. The new
+ * server numbers changes from here, so an owner with a lower cursor had an account on the old one.
+ */
+const FIRST_CURSOR = 1_000_000_001
+
+function isFormerServerCursor(cursor: number): boolean {
+  return cursor > 0 && cursor < FIRST_CURSOR
+}
+
+/**
+ * Hands the data of an account whose session was rejected over to `guestOwnerId` if the account is
+ * gone for good. Any other account keeps its data: signing in again brings it back.
+ */
+export async function keepFormerServerData(ownerId: string, guestOwnerId: string): Promise<void> {
+  if (isFormerServerCursor(await getCursor(ownerId))) {
+    await adoptGuestData(ownerId, guestOwnerId)
+  }
+}
+
+/** Accounts of the former server, other than `currentOwnerId`, that still have solves on this device. */
+export async function findFormerServerData(currentOwnerId: string): Promise<{ ownerIds: string[]; solves: number }> {
+  const ownerIds: string[] = []
+  let solves = 0
+  for (const key of await db.solves.orderBy('ownerId').uniqueKeys()) {
+    const ownerId = String(key)
+    if (ownerId === currentOwnerId || isGuestOwner(ownerId)) {
+      continue
+    }
+    const cursor = (await db.meta.get(cursorKey(ownerId)))?.value
+    if (typeof cursor !== 'number' || !isFormerServerCursor(cursor)) {
+      continue
+    }
+    const count = await db.solves.where('ownerId').equals(ownerId).filter((solve) => !solve.deletedAt).count()
+    if (count > 0) {
+      ownerIds.push(ownerId)
+      solves += count
+    }
+  }
+  return { ownerIds, solves }
+}
+
+/** Moves everything findFormerServerData reports to `ownerId`. */
+export async function claimFormerServerData(ownerId: string): Promise<void> {
+  const { ownerIds } = await findFormerServerData(ownerId)
+  for (const former of ownerIds) {
+    await adoptGuestData(former, ownerId)
+  }
+}
