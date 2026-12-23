@@ -1,36 +1,27 @@
 # Production deployment
 
-CubeTimer-web is a static Vite SPA. In production it is built with a public CubeSync URL baked into the bundle, then served over HTTPS (typically by Caddy on the same VPS as CubeSync).
+CubeTimer-web is a static Vite SPA. In production it is built with a public CubeSync URL baked into the bundle, then served by a Cloudflare Worker without a script (`cubetimer-web`), which is configured in [`wrangler.jsonc`](../wrangler.jsonc). Response headers are in [`public/_headers`](../public/_headers).
 
-## URLs (cubetimer.cc)
+## URLs
 
 | Role | URL |
 | --- | --- |
-| Web app | `https://cubetimer.cc` |
-| CubeSync API | `https://api.cubetimer.cc` |
+| Web app | `https://cubetimer.dev` |
+| CubeSync API | `https://api.cubetimer.dev` |
 
-CubeSync must allow the web origin:
+CubeSync must have the web origin as its `CLIENT_URL` and in `ALLOWED_ORIGINS`. It does by default.
 
-```env
-CLIENT_URL=https://cubetimer.cc
-ALLOWED_ORIGINS=https://cubetimer.cc
-PUBLIC_URL=https://api.cubetimer.cc
-DOMAIN=api.cubetimer.cc
-WEB_DOMAIN=cubetimer.cc
-```
-
-Build locally:
+To build and deploy from a checkout instead of GitHub Actions:
 
 ```bash
-VITE_CUBESYNC_URL=https://api.cubetimer.cc npm run build
+VITE_CUBESYNC_URL=https://api.cubetimer.dev npm run build
+npx wrangler deploy
 ```
-
-Publish `dist/` to the VPS static root (default `/var/www/cubetimer`), which Caddy mounts at `/srv/web`.
 
 ## Google sign-in
 
 1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** of type **Web application**.
-2. Add `https://cubetimer.cc` (and `http://127.0.0.1:43210` / `http://localhost:43210` for development) under **Authorized JavaScript origins**. No redirect URI is needed — the web app uses the Google Identity Services popup and sends the ID token to CubeSync.
+2. Add `https://cubetimer.dev` (and `http://127.0.0.1:43210` / `http://localhost:43210` for development) under **Authorized JavaScript origins**. No redirect URI is needed — the web app uses the Google Identity Services popup and sends the ID token to CubeSync.
 3. Set the client ID as `VITE_GOOGLE_CLIENT_ID` at build time and add the same ID to CubeSync's `GOOGLE_CLIENT_IDS`.
 
 When `VITE_GOOGLE_CLIENT_ID` is unset the Google buttons are hidden.
@@ -43,31 +34,16 @@ Workflow: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs
 
 | Name | Example |
 | --- | --- |
-| `VITE_CUBESYNC_URL` | `https://api.cubetimer.cc` |
 | `VITE_GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` (optional; enables Google sign-in) |
-| `DEPLOY_PATH` | `/var/www/cubetimer` (optional; this is the default) |
+
+The CubeSync URL is set in the workflow itself.
 
 ### Repository secrets
 
 | Name | Purpose |
 | --- | --- |
-| `DEPLOY_HOST` | VPS hostname or IP |
-| `DEPLOY_USER` | SSH user that can write `DEPLOY_PATH` |
-| `DEPLOY_SSH_KEY` | Private key for that user |
-
-Create a deploy-only SSH key on the VPS, add the public key to `~/.ssh/authorized_keys`, and restrict that user to rsync into `/var/www/cubetimer` when possible.
-
-Install `rsync` on the VPS (required by the deploy job):
-
-```bash
-sudo apt update && sudo apt install -y rsync
-```
-
-Ensure the static root is readable by the Caddy container (non-root):
-
-```bash
-sudo chmod -R a+rX /var/www/cubetimer
-```
+| `CLOUDFLARE_ACCOUNT_ID` | The account that has the `cubetimer.dev` zone |
+| `CLOUDFLARE_API_TOKEN` | Created from the "Edit Cloudflare Workers" template, restricted to this account and zone |
 
 ### Releasing a version
 
@@ -78,9 +54,22 @@ The build embeds the tag name as the app version. Open clients pick up the new d
 
 ### First deploy checklist
 
-1. CubeSync is healthy: `curl -fsS https://api.cubetimer.cc/health/ready`
-2. Variables and secrets above are set
-3. Create and push a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`)
-4. Open `https://cubetimer.cc` and confirm sign-in / sync against the API
+1. CubeSync is healthy: `curl -fsS https://api.cubetimer.dev/health/ready`
+2. The secrets above are set
+3. Create and push a version tag
+4. Open `https://cubetimer.dev` and confirm sign-in / sync against the API
+5. Delete what belonged to the former server: the secrets `DEPLOY_HOST`, `DEPLOY_USER`, and `DEPLOY_SSH_KEY`, and the variables `DEPLOY_PATH` and `VITE_CUBESYNC_URL`
 
 Authenticated API traffic is not cached by the service worker. See also [CubeSync deployment](https://github.com/Maciek-Hetman/cubesync/blob/main/docs/deployment.md).
+
+## Solves saved at the former address
+
+The app used to run at `https://cubetimer.cc`. Browsers keep saved solves per origin, so `https://cubetimer.dev` cannot show them, and there is no export. Users can only upload them from the old address, which needs this version of the app there:
+
+1. Add `cubetimer.cc` as a zone to the same Cloudflare account, and delete its records for `cubetimer.cc` that point to the former server.
+2. Add `{ "pattern": "cubetimer.cc", "custom_domain": true }` to `routes` in `wrangler.jsonc`, and include the new zone in the API token.
+3. In CubeSync, set `ALLOWED_ORIGINS` to `https://cubetimer.dev,https://cubetimer.cc` and deploy it.
+4. Release this app.
+5. For Google sign-in, add `https://cubetimer.cc` to the authorized JavaScript origins if it isn't there.
+
+Users then open the old address, create an account, and find their solves at `https://cubetimer.dev` after signing in there. Never connect `api.cubetimer.cc`: older versions of the apps would hide the solves.

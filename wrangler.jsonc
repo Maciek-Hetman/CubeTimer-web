@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cubetimer-web",
+  "compatibility_date": "2026-12-17",
+  // To rescue solves saved at the former address, add
+  // { "pattern": "cubetimer.cc", "custom_domain": true }. See docs/deployment.md.
+  "routes": [{ "pattern": "cubetimer.dev", "custom_domain": true }],
+  // Static files only, so there is no Worker script.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

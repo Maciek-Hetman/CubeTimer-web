@@ -72,7 +72,7 @@ Unit tests live next to source as `*.test.ts(x)` (Vitest). Playwright specs are 
 
 ## Deployment
 
-`npm run build` emits `dist/`. Serve over HTTPS. Set production `VITE_CUBESYNC_URL` at build time and keep CORS / `CLIENT_URL` aligned. Production CSP is injected in `vite.config.ts`. Authenticated `/v1/` traffic uses Workbox `NetworkOnly`.
+`npm run build` emits `dist/`, which Cloudflare serves (see [deployment.md](deployment.md)). Set production `VITE_CUBESYNC_URL` at build time and keep CORS / `CLIENT_URL` aligned. Production CSP is injected in `vite.config.ts`. Authenticated `/v1/` traffic uses Workbox `NetworkOnly`.
 
 ## Troubleshooting
 

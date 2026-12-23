@@ -11,48 +11,36 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      WRANGLER_SEND_METRICS: "false"
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build
         env:
-          VITE_CUBESYNC_URL: ${{ vars.VITE_CUBESYNC_URL }}
+          VITE_CUBESYNC_URL: https://api.cubetimer.dev
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
-        run: |
-          set -euo pipefail
-          : "${VITE_CUBESYNC_URL:?Set repository variable VITE_CUBESYNC_URL (e.g. https://api.cubetimer.cc)}"
-          npm run build
+        run: npm run build
 
-      - name: Deploy static site
+      - name: Deploy to Cloudflare
+        run: npx wrangler deploy
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
-        run: |
-          set -euo pipefail
-          : "${DEPLOY_HOST:?DEPLOY_HOST secret required}"
-          : "${DEPLOY_USER:?DEPLOY_USER secret required}"
-          : "${DEPLOY_SSH_KEY:?DEPLOY_SSH_KEY secret required}"
-          DEST_PATH="${DEPLOY_PATH:-/var/www/cubetimer}"
-          mkdir -p "${HOME}/.ssh"
-          install -m 600 /dev/null "${HOME}/.ssh/deploy_key"
-          printf '%s\n' "${DEPLOY_SSH_KEY}" > "${HOME}/.ssh/deploy_key"
-          printf 'Host %s\n  StrictHostKeyChecking accept-new\n' "${DEPLOY_HOST}" >> "${HOME}/.ssh/config"
-          SSH=(ssh -i "${HOME}/.ssh/deploy_key" -o IdentitiesOnly=yes)
-          rsync -az --delete \
-            -e "${SSH[*]}" \
-            dist/ \
-            "${DEPLOY_USER}@${DEPLOY_HOST}:${DEST_PATH}/"
-          # Caddy runs as a non-root user inside Docker and must be able to read the bind mount.
-          "${SSH[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            "chmod -R a+rX '${DEST_PATH}' && test -f '${DEST_PATH}/index.html'"
-          curl -fsSI "https://cubetimer.cc/" >/dev/null
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # The first deployment also waits for the certificate of the hostname.
+      - name: Check the site
+        run: curl -fsSI --retry 20 --retry-delay 15 --retry-all-errors https://cubetimer.dev/
