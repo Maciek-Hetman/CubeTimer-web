@@ -9,6 +9,18 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.7.0',
+    date: '2026-12-23',
+    changes: [
+      'A cleaner layout: sections split by thin lines instead of boxes, and buttons that stand out from the background.',
+      'A new font, with extra-wide digits on the timer.',
+      'The chart beside the timer now shows your recent Ao5s instead of single times.',
+      'Recent solves on desktop now scrolls through your last 25 solves instead of showing 10.',
+      'The Averages widget now includes your current and best single.',
+      'Megaminx moves such as R-- no longer break across lines.',
+    ],
+  },
+  {
     version: 'v0.6.0',
     date: '2026-12-23',
     changes: [
