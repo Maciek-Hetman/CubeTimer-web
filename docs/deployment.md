@@ -20,6 +20,8 @@ npx wrangler deploy
 
 ## Google sign-in
 
+Off in production for now: the deploy workflow doesn't pass the client ID to the build. To turn it back on, add `VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}` to the `env` of its Build step.
+
 1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** of type **Web application**.
 2. Add `https://cubetimer.dev` (and `http://127.0.0.1:43210` / `http://localhost:43210` for development) under **Authorized JavaScript origins**. No redirect URI is needed — the web app uses the Google Identity Services popup and sends the ID token to CubeSync.
 3. Set the client ID as `VITE_GOOGLE_CLIENT_ID` at build time and add the same ID to CubeSync's `GOOGLE_CLIENT_IDS`.
@@ -34,7 +36,7 @@ Workflow: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs
 
 | Name | Example |
 | --- | --- |
-| `VITE_GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` (optional; enables Google sign-in) |
+| `VITE_GOOGLE_CLIENT_ID` | `1234-abc.apps.googleusercontent.com` (unused while Google sign-in is off) |
 
 The CubeSync URL is set in the workflow itself.
 
