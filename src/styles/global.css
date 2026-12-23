@@ -938,6 +938,12 @@ body.timer-keys .timer-display:focus-visible {
   padding: 0 var(--space-2);
 }
 
+/* Status messages are prose, not moves. */
+.scramble > .muted,
+.scramble > [role='alert'] {
+  word-spacing: normal;
+}
+
 .scramble.long {
   font-size: 1rem;
   line-height: 1.4;

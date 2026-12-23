@@ -155,7 +155,7 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
 
   await expect(page.locator('.widget-grid-item h3')).toHaveText([
     'Averages',
-    'Recent times',
+    'Recent Ao5',
     'Scramble',
     'Session',
     'Recent solves',
@@ -166,7 +166,7 @@ test('shows the desktop widget dashboard and shared header nav', async ({ page }
   await expect(page.locator('.sync-pill')).toHaveCount(0)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Timer', exact: true }).click()
   await expect(page.locator('.desktop-dashboard')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Recent times' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recent Ao5' }).first()).toBeVisible()
 })
 
 test('keeps local solves available while the API is offline', async ({ page }) => {

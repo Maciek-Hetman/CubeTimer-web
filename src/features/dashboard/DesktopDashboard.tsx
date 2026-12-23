@@ -5,8 +5,8 @@ import { AveragesWidget } from './widgets/AveragesWidget'
 import { RecentSolvesWidget } from './widgets/RecentSolvesWidget'
 import { SessionStatsWidget } from './widgets/SessionStatsWidget'
 
-const RecentTimesChart = lazy(() =>
-  import('./widgets/RecentTimesChart').then((m) => ({ default: m.RecentTimesChart })),
+const RecentAo5Chart = lazy(() =>
+  import('./widgets/RecentAo5Chart').then((m) => ({ default: m.RecentAo5Chart })),
 )
 
 const ScramblePreviewWidget = lazy(() =>
@@ -18,15 +18,15 @@ export function DesktopDashboard() {
 
   return (
     <div className="desktop-dashboard">
-      <aside className="widget-column" aria-label="Averages, recent times and scramble">
+      <aside className="widget-column" aria-label="Averages, recent Ao5 and scramble">
         <div className="widget-grid-item">
           <h3>Averages</h3>
           <AveragesWidget />
         </div>
         <div className="widget-grid-item fill">
-          <h3>Recent times</h3>
+          <h3>Recent Ao5</h3>
           <Suspense fallback={<div className="widget-chart" />}>
-            <RecentTimesChart />
+            <RecentAo5Chart />
           </Suspense>
         </div>
         <div className="widget-grid-item fill">
