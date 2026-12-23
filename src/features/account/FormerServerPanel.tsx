@@ -32,7 +32,7 @@ export function FormerServerPanel() {
       }
     } catch (caught) {
       console.error('Could not restore solves from the old server', caught)
-      setError('Could not restore all of these solves. Some may already have been restored; try again for the rest.')
+      setError('Could not restore these solves. Nothing was changed; try again.')
     } finally {
       setClaiming(false)
     }

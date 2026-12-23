@@ -45,10 +45,14 @@ export async function findFormerServerData(currentOwnerId: string): Promise<{ ow
   return { ownerIds, solves }
 }
 
-/** Moves everything findFormerServerData reports to `ownerId`. */
+/** Moves everything findFormerServerData reports to `ownerId`, all or nothing. */
 export async function claimFormerServerData(ownerId: string): Promise<void> {
-  const { ownerIds } = await findFormerServerData(ownerId)
-  for (const former of ownerIds) {
-    await adoptGuestData(former, ownerId, { dropSyncState: true })
-  }
+  // One transaction, so the lookup and every move see the same data and a failure undoes them all.
+  const tables = [db.sessions, db.solves, db.outbox, db.conflicts, db.rejections, db.settings, db.widgetLayouts, db.meta]
+  await db.transaction('rw', tables, async () => {
+    const { ownerIds } = await findFormerServerData(ownerId)
+    for (const former of ownerIds) {
+      await adoptGuestData(former, ownerId, { dropSyncState: true })
+    }
+  })
 }

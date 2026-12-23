@@ -113,8 +113,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (rejectedOwnerId) {
       try {
         await keepFormerServerData(rejectedOwnerId, guest)
-      } catch {
+      } catch (caught) {
         // Signing out must complete. The data stays with its owner, and the Account page offers it.
+        console.error('Could not keep solves of the former server', caught)
       }
     }
     await getOrCreateSettings(guest)
