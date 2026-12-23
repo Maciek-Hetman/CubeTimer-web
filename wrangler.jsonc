@@ -8,6 +8,7 @@
   // Static files only, so there is no Worker script.
   "assets": {
     "directory": "./dist",
+    // Also answers requests for files of an older deploy. registerAppUpdates.ts reloads the page then.
     "not_found_handling": "single-page-application"
   }
 }

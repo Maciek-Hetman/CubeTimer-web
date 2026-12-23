@@ -97,6 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [activateOwner, applyTokens],
   )
 
+  // Pass the owner only if the server rejected its session. Someone who signs out on purpose doesn't
+  // expect their solves to stay visible; the Account page still offers those of the former server.
   const transitionToGuest = useCallback(async (rejectedOwnerId?: string) => {
     await clearAuth()
     setAccessToken(null)
