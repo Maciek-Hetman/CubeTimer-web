@@ -1011,6 +1011,14 @@ body.timer-keys .timer-display:focus-visible {
   border: 2px solid var(--text);
   border-radius: 50%;
   background: var(--text);
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    border-radius var(--duration) var(--ease);
+}
+
+.sync-dot.syncing {
+  animation: sync-pulse 0.5s ease-in-out infinite alternate;
 }
 
 .sync-dot.warn {
@@ -1035,9 +1043,41 @@ body.timer-keys .timer-display:focus-visible {
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-.btn.account-icon .account-dot {
-  right: 0.375rem;
-  bottom: 0.375rem;
+.account-btn {
+  animation: account-in var(--duration) var(--ease);
+  transition:
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.account-btn:active {
+  transform: scale(0.96);
+}
+
+/* The current page, like the nav's underline; also beats the hover fill. */
+.account-btn.active,
+.account-btn.active:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.account-btn .sync-dot:not(.bad) {
+  border-color: currentColor;
+}
+
+/* The fill is inverted, so the red has to be the other theme's. */
+.account-btn.active .sync-dot.bad {
+  border-color: light-dark(#ff6b6b, #c00000);
+  background: light-dark(#ff6b6b, #c00000);
+}
+
+.account-btn .sync-dot.ok {
+  background: currentColor;
+}
+
+.account-btn .sync-dot.warn {
+  background: transparent;
 }
 
 .desktop-dashboard {
@@ -1641,6 +1681,20 @@ body.timer-keys .timer-display:focus-visible {
 
 .app-main.has-header .toast {
   bottom: 1.5rem;
+}
+
+@keyframes account-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Not a fade: the dot in the bottom nav covers part of the icon. */
+@keyframes sync-pulse {
+  to {
+    transform: scale(0.5);
+  }
 }
 
 @keyframes spin {

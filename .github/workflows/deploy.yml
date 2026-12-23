@@ -33,7 +33,7 @@ jobs:
       - name: Build
         env:
           VITE_CUBESYNC_URL: https://api.cubetimer.dev
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          # Google sign-in is off for now; docs/deployment.md says how to turn it back on.
         run: npm run build
 
       - name: Deploy to Cloudflare

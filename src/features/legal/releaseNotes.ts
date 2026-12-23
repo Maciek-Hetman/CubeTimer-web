@@ -9,6 +9,15 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.7.1',
+    date: '2026-12-23',
+    changes: [
+      'A new account button, with a dot that shows the sync status and moves while syncing.',
+      'Accounts with an unverified email no longer look synced.',
+      'Sign in with Google is off for now. Use your email and password instead.',
+    ],
+  },
+  {
     version: 'v0.7.0',
     date: '2026-12-23',
     changes: [
