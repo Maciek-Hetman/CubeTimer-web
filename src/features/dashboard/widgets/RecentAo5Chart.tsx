@@ -40,7 +40,7 @@ export function RecentAo5Chart() {
     <div
       className="widget-chart"
       role="img"
-      aria-label={`Ao5 over the last ${data.length} solves, from ${formatAverage(fastest)} to ${formatAverage(slowest)}`}
+      aria-label={`${data.length} Ao5 ${data.length === 1 ? 'average' : 'averages'} from the recent solves, from ${formatAverage(fastest)} to ${formatAverage(slowest)}. DNF averages are left out.`}
     >
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 4, bottom: 8, left: 0 }}>
