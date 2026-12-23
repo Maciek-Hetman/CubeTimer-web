@@ -485,7 +485,7 @@ h2 {
   min-height: 2.5rem;
   font-weight: 600;
   text-decoration: none;
-  color: inherit;
+  color: var(--text);
   transition:
     background-color var(--duration) var(--ease),
     border-color var(--duration) var(--ease);
@@ -1292,6 +1292,11 @@ body.timer-keys .timer-display:focus-visible {
 
 .history-row:hover {
   background: var(--surface-muted);
+}
+
+/* The hovered row already has the usual hover color, so its buttons need a stronger one. */
+.history-row .btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 14%, var(--surface-muted));
 }
 
 .history-index {

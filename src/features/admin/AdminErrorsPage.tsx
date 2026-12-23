@@ -121,7 +121,7 @@ export function AdminErrorsPage() {
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <button 
-                        className="btn compact ghost" 
+                        className="btn compact" 
                         onClick={() => setExpandedTraceId(expandedTraceId === log.id ? null : log.id)}
                       >
                         {expandedTraceId === log.id ? 'Hide Details' : 'View Details'}

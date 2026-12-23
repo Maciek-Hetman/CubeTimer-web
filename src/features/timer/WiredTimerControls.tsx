@@ -32,7 +32,7 @@ export function WiredTimerControls() {
       </span>
       <Button
         type="button"
-        variant={open ? 'ghost' : 'primary'}
+        variant={open ? 'default' : 'primary'}
         loading={status === 'connecting'}
         onClick={() => void (open ? disconnect() : connect())}
       >
