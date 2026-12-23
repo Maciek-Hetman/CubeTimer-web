@@ -1,5 +1,5 @@
 import { useSolves } from '../../../contexts/SolvesContext'
-import { formatAverage, formatSolveTime } from '../../../domain/stats/formatTime'
+import { formatAverage, formatDuration, formatSolveTime } from '../../../domain/stats/formatTime'
 
 const WINDOWS = [5, 12, 25, 50, 100, 250, 500, 1000] as const
 type Window = (typeof WINDOWS)[number]
@@ -29,7 +29,7 @@ export function AveragesWidget() {
         <tr>
           <td>Single</td>
           <td className="num">{latest ? formatSolveTime(latest) : '—'}</td>
-          <td className="num best-time">{solveStats.best === null ? '—' : formatAverage(solveStats.best)}</td>
+          <td className="num best-time">{solveStats.best === null ? '—' : formatDuration(solveStats.best)}</td>
         </tr>
         {WINDOWS.filter((n) => n <= ALWAYS_SHOWN || solveStats.count >= n).map((n) => (
           <tr key={n}>

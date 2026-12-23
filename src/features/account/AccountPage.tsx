@@ -312,7 +312,6 @@ export function AccountPage() {
                     </Button>
                     <Button
                       type="button"
-                     
                       loading={rejectedAction === 'dismiss'}
                       disabled={rejectedAction !== null}
                       onClick={() => void handleRejected('dismiss')}
