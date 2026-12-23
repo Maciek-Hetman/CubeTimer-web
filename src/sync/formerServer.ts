@@ -1,7 +1,7 @@
 import { isGuestOwner } from '../app/profile'
 import { db } from '../data/db'
 import { adoptGuestData } from './guestMerge'
-import { getCursor } from './syncEngine'
+import { cursorKey, getCursor, lastSyncKey } from './syncEngine'
 
 /**
  * CubeSync lost its database when it moved to a new server, and every account with it. The new
@@ -46,14 +46,17 @@ export async function findFormerServerData(currentOwnerId: string): Promise<{ ow
   return { ownerIds, solves }
 }
 
-/** Moves everything findFormerServerData reports to `ownerId`, all or nothing. */
-export async function claimFormerServerData(ownerId: string): Promise<void> {
+/** Moves everything findFormerServerData reports to `ownerId`, all or nothing. Returns the solves moved. */
+export async function claimFormerServerData(ownerId: string): Promise<number> {
   // One transaction, so the lookup and every move see the same data and a failure undoes them all.
   const tables = [db.sessions, db.solves, db.outbox, db.conflicts, db.rejections, db.settings, db.widgetLayouts, db.meta]
-  await db.transaction('rw', tables, async () => {
-    const { ownerIds } = await findFormerServerData(ownerId)
+  return db.transaction('rw', tables, async () => {
+    const { ownerIds, solves } = await findFormerServerData(ownerId)
     for (const former of ownerIds) {
       await adoptGuestData(former, ownerId, { dropSyncState: true })
+      // The cursor is what marked this owner as a former one; nothing refers to it any more.
+      await db.meta.bulkDelete([cursorKey(former), lastSyncKey(former)])
     }
+    return solves
   })
 }

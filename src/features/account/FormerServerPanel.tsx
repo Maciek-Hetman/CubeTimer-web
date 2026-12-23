@@ -11,6 +11,7 @@ export function FormerServerPanel() {
   const { ownerId, user, requestSync } = useApp()
   const [claiming, setClaiming] = useState(false)
   const [error, setError] = useState('')
+  const [restored, setRestored] = useState(0)
   const solves =
     useLiveQuery(async () => {
       try {
@@ -29,7 +30,7 @@ export function FormerServerPanel() {
     setClaiming(true)
     setError('')
     try {
-      await claimFormerServerData(ownerId)
+      setRestored(await claimFormerServerData(ownerId))
       if (user) {
         requestSync()
       }
@@ -42,7 +43,11 @@ export function FormerServerPanel() {
   }
 
   if (solves === 0) {
-    return null
+    return restored > 0 ? (
+      <Alert tone="success" role="status">
+        {restored === 1 ? '1 solve was restored.' : `${restored} solves were restored.`}
+      </Alert>
+    ) : null
   }
   return (
     <Panel className="stack">
