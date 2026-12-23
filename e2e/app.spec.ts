@@ -180,8 +180,13 @@ test('keeps local solves available while the API is offline', async ({ page }) =
 
 test('locks auth submit and merges guest data after a mocked sign-in', async ({ page }) => {
   let loginCalls = 0
+  let answerLogin = () => {}
+  const loginHeld = new Promise<void>((resolve) => {
+    answerLogin = resolve
+  })
   await page.route('**/v1/auth/login', async (route) => {
     loginCalls += 1
+    await loginHeld
     await route.fulfill({
       json: {
         access_token: 'access-1',
@@ -213,7 +218,12 @@ test('locks auth submit and merges guest data after a mocked sign-in', async ({ 
   await page.getByLabel('Email').fill('user@example.com')
   await page.getByLabel('Password').fill('supersecret1')
   const submit = page.getByRole('button', { name: 'Sign in' })
-  await Promise.all([submit.click(), submit.click()])
+  await submit.click()
+  // The login is still unanswered, so the form has to turn down a second click and Enter.
+  await expect(submit).toBeDisabled()
+  await submit.click({ force: true })
+  await page.getByLabel('Password').press('Enter')
+  answerLogin()
   await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page.locator('.sync-pill')).toBeVisible()
   expect(loginCalls).toBe(1)
