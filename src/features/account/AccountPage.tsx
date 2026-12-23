@@ -176,22 +176,18 @@ export function AccountPage() {
                 <Alert tone="warning">Verify your email to enable sync.</Alert>
                 {resendError ? <Alert tone="error">{resendError}</Alert> : null}
                 {resendMessage ? <Alert tone="success" role="status">{resendMessage}</Alert> : null}
-                <div className="row wrap">
-                  <Button type="button" loading={resending} onClick={() => void sendVerification()}>
-                    Resend verification email
-                  </Button>
-                </div>
+                <Button type="button" loading={resending} onClick={() => void sendVerification()}>
+                  Resend verification email
+                </Button>
               </div>
             ) : (
               <p className="muted" style={{ margin: 0 }}>
                 Email verified · sync enabled
               </p>
             )}
-            <div className="row wrap">
-              <Button type="button" onClick={() => void logout()}>
-                Log out
-              </Button>
-            </div>
+            <Button type="button" onClick={() => void logout()}>
+              Log out
+            </Button>
           </>
         ) : (
           <div className="row wrap">
