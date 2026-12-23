@@ -50,6 +50,7 @@ describe('data of the former server', () => {
     await claimFormerServerData('u-new')
     expect((await outbox('u-new')).map(({ entityId, baseVersion }) => [entityId, baseVersion])).toEqual([['late', 0]])
     expect(await findFormerServerData('u-new')).toEqual({ ownerIds: [], solves: 0 })
+    expect(await getCursor('old')).toBe(7)
     expect(await db.solves.get(orphan.id)).toMatchObject({ sessionId: null, version: 0 })
     expect(await db.solves.get(kept.id)).toMatchObject({ sessionId: live.id, version: 0 })
   })

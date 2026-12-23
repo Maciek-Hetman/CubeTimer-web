@@ -96,6 +96,7 @@ describe('AccountPage', () => {
     renderPage()
     await userEvent.click(await screen.findByRole('button', { name: button }))
     await waitFor(() => expect(screen.queryByText('Solves from the old server')).not.toBeInTheDocument())
+    expect(await screen.findByText('1 solve was restored.')).toBeInTheDocument()
     expect(await db.solves.get(solve.id)).toMatchObject({ ownerId, version: 0 })
     expect(mocks.requestSync).toHaveBeenCalledTimes(syncs)
     await db.solves.clear()
