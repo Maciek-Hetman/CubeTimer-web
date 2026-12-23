@@ -10,7 +10,3 @@
 - Layout: routes in `src/App.tsx`, pages in `src/features/`, shared UI in `src/ui/`, providers in `src/app/`.
 - Reuse `src/ui/` components (Button, Field, Dialog, Alert, EmptyState, Panel…) before adding new ones.
 - Subagents live in `.claude/agents/`. Full loop: `claude --agent pipeline`.
-
-## Accounts of the former server
-
-CubeSync moved to a new server without its database, so every old account is gone. The new server numbers changes from 1,000,000,001, so a stored `cursor:<ownerId>` between 0 and that marks a lost account (`src/sync/formerServer.ts`). When its session is rejected, its data moves to the guest, and the next sign-in uploads it. Accounts that were already signed out are only offered on the Account page, because they may have been someone else's.

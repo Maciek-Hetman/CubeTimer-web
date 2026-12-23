@@ -11,7 +11,11 @@ import { normalizeTimingDevice } from '../domain/models'
  * account that signed in, but also that of an account which no longer exists (see formerServer.ts).
  * It is queued for upload unless the target is a guest.
  */
-export async function adoptGuestData(guestOwnerId: string, accountOwnerId: string): Promise<{
+export async function adoptGuestData(
+  guestOwnerId: string,
+  accountOwnerId: string,
+  options: { dropSyncState?: boolean } = {},
+): Promise<{
   sessions: number
   solves: number
 }> {
@@ -43,10 +47,12 @@ export async function adoptGuestData(guestOwnerId: string, accountOwnerId: strin
     }))
     await db.sessions.bulkPut(adoptedSessions)
     await db.solves.bulkPut(adoptedSolves)
-    // These refer to versions on the server of a former account. A guest has none.
-    await db.outbox.where('ownerId').equals(guestOwnerId).delete()
-    await db.conflicts.where('ownerId').equals(guestOwnerId).delete()
-    await db.rejections.where('ownerId').equals(guestOwnerId).delete()
+    if (options.dropSyncState) {
+      // These refer to versions on the server of a former account. A guest has none.
+      await db.outbox.where('ownerId').equals(guestOwnerId).delete()
+      await db.conflicts.where('ownerId').equals(guestOwnerId).delete()
+      await db.rejections.where('ownerId').equals(guestOwnerId).delete()
+    }
     // One batch: enqueuing row by row scans the growing outbox each time, which is quadratic.
     await enqueueMutationsBatch(isGuestOwner(accountOwnerId) ? [] : [
       ...adoptedSessions

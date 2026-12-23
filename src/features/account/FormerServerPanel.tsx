@@ -11,7 +11,16 @@ export function FormerServerPanel() {
   const { ownerId, user, requestSync } = useApp()
   const [claiming, setClaiming] = useState(false)
   const [error, setError] = useState('')
-  const solves = useLiveQuery(async () => (ownerId ? (await findFormerServerData(ownerId)).solves : 0), [ownerId]) ?? 0
+  const solves =
+    useLiveQuery(async () => {
+      try {
+        return ownerId ? (await findFormerServerData(ownerId)).solves : 0
+      } catch (caught) {
+        // This panel is optional: never let it take the account page down.
+        console.error('Could not look for solves from the old server', caught)
+        return 0
+      }
+    }, [ownerId]) ?? 0
 
   async function claim() {
     setClaiming(true)
@@ -21,8 +30,9 @@ export function FormerServerPanel() {
       if (user) {
         requestSync()
       }
-    } catch {
-      setError('Could not restore these solves')
+    } catch (caught) {
+      console.error('Could not restore solves from the old server', caught)
+      setError('Could not restore all of these solves. Some may already have been restored; try again for the rest.')
     } finally {
       setClaiming(false)
     }

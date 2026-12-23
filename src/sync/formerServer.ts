@@ -1,7 +1,7 @@
 import { isGuestOwner } from '../app/profile'
 import { db } from '../data/db'
 import { adoptGuestData } from './guestMerge'
-import { cursorKey, getCursor } from './syncEngine'
+import { getCursor } from './syncEngine'
 
 /**
  * CubeSync lost its database when it moved to a new server, and every account with it. The new
@@ -19,7 +19,7 @@ function isFormerServerCursor(cursor: number): boolean {
  */
 export async function keepFormerServerData(ownerId: string, guestOwnerId: string): Promise<void> {
   if (isFormerServerCursor(await getCursor(ownerId))) {
-    await adoptGuestData(ownerId, guestOwnerId)
+    await adoptGuestData(ownerId, guestOwnerId, { dropSyncState: true })
   }
 }
 
@@ -32,8 +32,7 @@ export async function findFormerServerData(currentOwnerId: string): Promise<{ ow
     if (ownerId === currentOwnerId || isGuestOwner(ownerId)) {
       continue
     }
-    const cursor = (await db.meta.get(cursorKey(ownerId)))?.value
-    if (typeof cursor !== 'number' || !isFormerServerCursor(cursor)) {
+    if (!isFormerServerCursor(await getCursor(ownerId))) {
       continue
     }
     const count = await db.solves.where('ownerId').equals(ownerId).filter((solve) => !solve.deletedAt).count()
@@ -49,6 +48,6 @@ export async function findFormerServerData(currentOwnerId: string): Promise<{ ow
 export async function claimFormerServerData(ownerId: string): Promise<void> {
   const { ownerIds } = await findFormerServerData(ownerId)
   for (const former of ownerIds) {
-    await adoptGuestData(former, ownerId)
+    await adoptGuestData(former, ownerId, { dropSyncState: true })
   }
 }
