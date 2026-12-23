@@ -9,6 +9,7 @@ import {
   EVENTS,
   effectiveTimeMs,
   eventLabel,
+  type AppSettings,
   type CubeEvent,
   type ExternalTimerConnection,
   type Solve,
@@ -34,8 +35,11 @@ function isFormTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
-// canvas-confetti only takes hex colours.
-const CONFETTI_COLORS = ['#111111', '#8a8a8a', '#f2f2f2']
+// canvas-confetti only takes hex colours, so these repeat --text and --text-muted plus a mid grey.
+function confettiColors(theme: AppSettings['theme']): string[] {
+  const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  return dark ? ['#f2f2f2', '#c8c8c8', '#8a8a8a'] : ['#111111', '#474747', '#8a8a8a']
+}
 
 // Keys that never drive the timer: modifiers, and keys the browser needs (focus, Esc, F5, …).
 const SYSTEM_KEYS = new Set([
@@ -277,7 +281,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
           particleCount: 120,
           spread: 70,
           origin: { y: 0.6 },
-          colors: CONFETTI_COLORS,
+          colors: confettiColors(settings.theme),
         })
         setNotice(`New PB! ${broken.join(' & ')}`)
       } else {
@@ -286,7 +290,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
 
       await loadScramble()
     },
-    [loadScramble, recentSolves, saveSolve, scramble, solveStats, useExternalTimer],
+    [loadScramble, recentSolves, saveSolve, scramble, settings.theme, solveStats, useExternalTimer],
   )
 
   useEffect(() => {

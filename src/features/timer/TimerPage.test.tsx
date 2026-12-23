@@ -2,10 +2,12 @@
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import confetti from 'canvas-confetti'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '../../app/AppProviders'
 import { ensureGuestOwner } from '../../app/profile'
+import { useSolves } from '../../contexts/SolvesContext'
 import { db, getOrCreateSettings } from '../../data/db'
 import { generateScramble } from '../scramble/scrambleService'
 import type { SmartTimerListener } from './bluetooth/types'
@@ -14,6 +16,8 @@ import type { WiredTimerOptions } from './wired/wiredTimer'
 
 const bluetoothMock = vi.hoisted(() => ({ emit: null as SmartTimerListener | null }))
 const wiredMock = vi.hoisted(() => ({ options: null as WiredTimerOptions | null }))
+
+vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
 
 vi.mock('./bluetooth/bluetoothTimer', () => ({
   isWebBluetoothSupported: () => true,
@@ -45,6 +49,10 @@ function renderTimer(variant: 'mobile' | 'desktop' = 'mobile') {
       </AppProviders>
     </MemoryRouter>,
   )
+}
+
+function BestSingle() {
+  return <output aria-label="Best single">{useSolves().solveStats.best}</output>
 }
 
 function timerHint() {
@@ -105,6 +113,42 @@ describe('TimerPage', () => {
       expect(solves).toHaveLength(1)
       expect(solves[0]).toMatchObject({ durationMs: 12_345, timingDevice: 'external_timer' })
     })
+  })
+
+  it.each([
+    ['light', '#111111', '#f2f2f2'],
+    ['dark', '#f2f2f2', '#111111'],
+  ] as const)('celebrates a PB with confetti that shows on the %s theme', async (theme, visible, invisible) => {
+    vi.mocked(confetti).mockClear()
+    const ownerId = await ensureGuestOwner()
+    const settings = await getOrCreateSettings(ownerId)
+    await db.settings.put({ ...settings, theme, timingDevice: 'external_timer', externalTimer: 'bluetooth' })
+    render(
+      <MemoryRouter>
+        <AppProviders>
+          <TimerPage />
+          <BestSingle />
+        </AppProviders>
+      </MemoryRouter>,
+    )
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Connect timer' }))
+    await screen.findByText('QY-Adapter-1A2B')
+    const solve = (timeMs: number) => {
+      act(() => bluetoothMock.emit!({ state: 'ready' }))
+      act(() => bluetoothMock.emit!({ state: 'running' }))
+      act(() => bluetoothMock.emit!({ state: 'stopped', timeMs }))
+    }
+
+    solve(12_000)
+    await waitFor(() => expect(screen.getByLabelText('Best single')).toHaveTextContent('12000'))
+    expect(confetti).not.toHaveBeenCalled()
+    solve(10_000)
+    await screen.findByText(/New PB!/)
+
+    const colors = vi.mocked(confetti).mock.calls[0]?.[0]?.colors
+    expect(colors).toContain(visible)
+    expect(colors).not.toContain(invisible)
   })
 
   it('records solves from a wired timer', async () => {
