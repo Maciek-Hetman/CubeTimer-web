@@ -82,6 +82,12 @@ export function SettingsPage() {
                 onChange={(event) => void updateSettings({ timerStartDelayMs: Number(event.target.value) })}
               />
             </Field>
+            <Switch
+              label="Inspection"
+              description="15 seconds before each solve. Starting late adds +2, or DNF after 17 seconds"
+              checked={settings.inspection}
+              onChange={(checked) => void updateSettings({ inspection: checked })}
+            />
           </>
         ) : null}
         <Field label="Timer display during solve">

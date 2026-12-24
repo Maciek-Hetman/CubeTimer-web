@@ -12,6 +12,7 @@ import {
   type AppSettings,
   type CubeEvent,
   type ExternalTimerConnection,
+  type Penalty,
   type Solve,
   type TimerControls,
   type TimerDisplayMode,
@@ -19,10 +20,19 @@ import {
 import { averageFromValues } from '../../domain/stats/averages'
 import { formatAverage, formatDuration, formatSolveTime } from '../../domain/stats/formatTime'
 import { Button } from '../../ui/Button'
-import { RefreshIcon } from '../../ui/NavIcons'
+import { CloseIcon, RefreshIcon } from '../../ui/NavIcons'
 import { Toast } from '../../ui/StatGrid'
 import { Select } from '../../ui/Select'
-import { createTimerEngine, isTimerBusy, IDLE_TIMER, type TimerSnapshot, type TimerEngine } from './timerMachine'
+import {
+  createTimerEngine,
+  inspectionPenalty,
+  isTimerBusy,
+  IDLE_TIMER,
+  INSPECTION_DNF_MS,
+  INSPECTION_MS,
+  type TimerSnapshot,
+  type TimerEngine,
+} from './timerMachine'
 import { BluetoothTimerControls } from './BluetoothTimerControls'
 import { WiredTimerControls } from './WiredTimerControls'
 import { appUpdater } from '../../app/appUpdate'
@@ -80,12 +90,29 @@ function startHint(controls: TimerControls, variant: 'mobile' | 'desktop'): stri
   return controls === 'keys' || variant === 'desktop' ? 'Hold any key to start' : 'Hold any key or tap and hold to start'
 }
 
-function stopHint(controls: TimerControls, variant: 'mobile' | 'desktop'): string {
+function pressHint(controls: TimerControls, variant: 'mobile' | 'desktop', action: 'inspect' | 'stop'): string {
   if (controls === 'space') {
-    return 'Press Space to stop'
+    return `Press Space to ${action}`
   }
-  return controls === 'keys' || variant === 'desktop' ? 'Press any key to stop' : 'Tap or press any key to stop'
+  return controls === 'keys' || variant === 'desktop' ? `Press any key to ${action}` : `Tap or press any key to ${action}`
 }
+
+/** What the timer shows after this much inspection: whole seconds left, then the penalty for starting now. */
+function inspectionLabel(inspectedMs: number): string {
+  const penalty = inspectionPenalty(inspectedMs)
+  if (penalty !== 'none') {
+    return penalty === 'dnf' ? 'DNF' : '+2'
+  }
+  return String(Math.ceil((INSPECTION_MS - Math.max(0, inspectedMs)) / 1000))
+}
+
+/** Spoken to screen readers, at the moments a WCA judge calls out and when the penalty changes. */
+const INSPECTION_CALLS: readonly [atMs: number, message: string][] = [
+  [8_000, '8 seconds'],
+  [12_000, '12 seconds'],
+  [INSPECTION_MS, 'Plus 2'],
+  [INSPECTION_DNF_MS, 'DNF'],
+]
 
 function getEventTimestamp(event?: { timeStamp?: number }): number {
   if (event && typeof event.timeStamp === 'number' && event.timeStamp > 0 && event.timeStamp < 1_000_000_000) {
@@ -98,6 +125,7 @@ interface TimerDisplayProps {
   engine: TimerEngine
   phase: TimerSnapshot['phase']
   finishedMs: number | null
+  inspectionStartedAt: number | null
   colorClass: string
   hint: string
   showHints: boolean
@@ -115,6 +143,7 @@ const TimerDisplay = React.memo(function TimerDisplay({
   engine,
   phase,
   finishedMs,
+  inspectionStartedAt,
   colorClass,
   hint,
   showHints,
@@ -128,6 +157,23 @@ const TimerDisplay = React.memo(function TimerDisplay({
   onReady,
 }: TimerDisplayProps) {
   const [elapsedMs, setElapsedMs] = useState(0)
+  const [inspectionText, setInspectionText] = useState(() => inspectionLabel(0))
+
+  useEffect(() => {
+    if (inspectionStartedAt === null) {
+      return
+    }
+    let frame = 0
+    const loop = () => {
+      setInspectionText(inspectionLabel(performance.now() - inspectionStartedAt))
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+    return () => {
+      cancelAnimationFrame(frame)
+      setInspectionText(inspectionLabel(0))
+    }
+  }, [inspectionStartedAt])
 
   useEffect(() => {
     if (phase !== 'running') {
@@ -191,11 +237,15 @@ const TimerDisplay = React.memo(function TimerDisplay({
       onLostPointerCapture={onLostPointerCapture}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <TimeDigits
-        ms={timeMs}
-        mode={timerDisplayMode ?? 'show'}
-        isRunning={phase === 'running'}
-      />
+      {inspectionStartedAt !== null ? (
+        <span>{inspectionText}</span>
+      ) : (
+        <TimeDigits
+          ms={timeMs}
+          mode={timerDisplayMode ?? 'show'}
+          isRunning={phase === 'running'}
+        />
+      )}
       {showHints ? (
         <div id={`timer-hint-${variant}`} className="timer-hint">
           {hint}
@@ -229,11 +279,13 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
   // lags the render, so a key pressed in between would be judged by the old controls and delay.
   useLayoutEffect(() => {
     engine.setHoldDelay?.(settings.timerStartDelayMs)
-  }, [engine, settings.timerStartDelayMs])
+    engine.setInspection(settings.inspection)
+  }, [engine, settings.inspection, settings.timerStartDelayMs])
 
   const [snapshot, setSnapshot] = useState<TimerSnapshot>(IDLE_TIMER)
   const [notice, setNotice] = useState('')
   const [runningSeconds, setRunningSeconds] = useState(0)
+  const [inspectionCall, setInspectionCall] = useState('')
   const autoSavedRef = useRef(false)
   const activeKeyRef = useRef<string | null>(null)
   const activePointerRef = useRef<number | null>(null)
@@ -244,7 +296,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
   useEffect(() => (isSolvingOrPreparing ? appUpdater.hold() : undefined), [isSolvingOrPreparing])
 
   const finish = useCallback(
-    async (durationMs: number) => {
+    async (durationMs: number, penalty: Penalty) => {
       const prevSingle = solveStats.best
       const prevAo5 = solveStats.bestAo5
       const prevAo12 = solveStats.bestAo12
@@ -252,7 +304,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
 
       const savedSolve = await saveSolve({
         durationMs,
-        penalty: 'none',
+        penalty,
         scramble: scramble || '—',
         timingDevice: useExternalTimer ? 'external_timer' : 'keyboard',
       })
@@ -285,7 +337,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
         })
         setNotice(`New PB! ${broken.join(' & ')}`)
       } else {
-        setNotice(`Saved ${formatDuration(durationMs)}`)
+        setNotice(`Saved ${formatSolveTime(savedSolve)}`)
       }
 
       await loadScramble()
@@ -304,12 +356,12 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
     autoSavedRef.current = true
     const duration = snapshot.finishedMs
     const releaseUpdate = appUpdater.hold()
-    void finish(duration)
+    void finish(duration, snapshot.penalty)
       .catch(() => {
         setNotice('Could not save solve')
       })
       .finally(releaseUpdate)
-  }, [finish, snapshot.finishedMs, snapshot.phase])
+  }, [finish, snapshot.finishedMs, snapshot.penalty, snapshot.phase])
 
   useEffect(() => {
     if (!notice) {
@@ -332,6 +384,20 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
     }
   }, [snapshot.phase])
 
+  useEffect(() => {
+    const startedAt = snapshot.inspectionStartedAt
+    if (startedAt === null) {
+      return
+    }
+    const timers = INSPECTION_CALLS.map(([atMs, message]) =>
+      window.setTimeout(() => setInspectionCall(message), startedAt + atMs - performance.now()),
+    )
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer))
+      setInspectionCall('')
+    }
+  }, [snapshot.inspectionStartedAt])
+
   const liveMessage = useMemo(() => {
     if (useExternalTimer && snapshot.phase === 'idle') {
       const wired = externalConnection === 'wired'
@@ -344,7 +410,10 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
       return wired ? 'Wired timer not connected.' : 'Bluetooth timer not connected.'
     }
     if (snapshot.phase === 'idle') {
-      return `Timer ready. ${startHint(controls, variant)}.`
+      return `Timer ready. ${settings.inspection ? pressHint(controls, variant, 'inspect') : startHint(controls, variant)}.`
+    }
+    if (snapshot.phase === 'inspecting') {
+      return inspectionCall || `Inspection started. ${startHint(controls, variant)}.`
     }
     if (snapshot.phase === 'holding') {
       return 'Holding to start'
@@ -353,7 +422,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
       return 'Ready. Release to start.'
     }
     if (snapshot.phase === 'finished') {
-      return `Saved ${formatDuration(snapshot.finishedMs ?? 0)}`
+      return `Saved ${formatSolveTime({ durationMs: snapshot.finishedMs ?? 0, penalty: snapshot.penalty })}`
     }
     if (snapshot.phase === 'running') {
       return `Running ${formatDuration(runningSeconds * 1000)}`
@@ -362,8 +431,11 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
   }, [
     snapshot.phase,
     snapshot.finishedMs,
+    snapshot.penalty,
     variant,
     runningSeconds,
+    inspectionCall,
+    settings.inspection,
     useExternalTimer,
     externalConnection,
     externalTimer.status,
@@ -414,6 +486,10 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
         // Tabbing to the timer is keyboard navigation: bring its focus ring back.
         document.body.classList.remove('timer-keys')
       }
+      if (event.key === 'Escape' && engine.getSnapshot().inspectionStartedAt !== null) {
+        setSnapshot(engine.reset())
+        return
+      }
       if (isFormTarget(event.target) || isSystemKey(event)) {
         return
       }
@@ -458,7 +534,9 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
   const ao12 = useMemo(() => solveStats.ao12, [solveStats])
   const recent = recentSolves.slice(0, 5)
   const showHints = settings.showTimerHints ?? true
-  const isFocused = settings.focusMode && isSolvingOrPreparing
+  const isInspecting = snapshot.inspectionStartedAt !== null
+  // Inspection keeps the toolbar, which has the button to cancel it.
+  const isFocused = settings.focusMode && isSolvingOrPreparing && snapshot.phase !== 'inspecting'
 
   // On the body so the dashboard's widget columns, outside this page, fade out too.
   useEffect(() => {
@@ -498,8 +576,10 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
       : snapshot.phase === 'ready'
         ? 'Release to start!'
         : snapshot.phase === 'running'
-          ? stopHint(controls, variant)
-          : startHint(controls, variant)
+          ? pressHint(controls, variant, 'stop')
+          : settings.inspection && snapshot.phase !== 'inspecting'
+            ? pressHint(controls, variant, 'inspect')
+            : startHint(controls, variant)
 
   const cancelHold = useCallback(() => {
     activePointerRef.current = null
@@ -591,17 +671,30 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
               <ScrambleMoves scramble={scramble} />
             )}
           </span>
-          <Button
-            type="button"
-            variant="ghost"
-            className="icon timer-toolbar-refresh"
-            disabled={isSolvingOrPreparing}
-            aria-label={scrambleState === 'error' ? 'Retry' : 'New scramble'}
-            title={scrambleState === 'error' ? 'Retry' : 'New scramble'}
-            onClick={() => void loadScramble()}
-          >
-            <RefreshIcon />
-          </Button>
+          {isInspecting ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="icon timer-toolbar-refresh"
+              aria-label="Cancel inspection"
+              title="Cancel inspection (Esc)"
+              onClick={() => setSnapshot(engine.reset())}
+            >
+              <CloseIcon />
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              className="icon timer-toolbar-refresh"
+              disabled={isSolvingOrPreparing}
+              aria-label={scrambleState === 'error' ? 'Retry' : 'New scramble'}
+              title={scrambleState === 'error' ? 'Retry' : 'New scramble'}
+              onClick={() => void loadScramble()}
+            >
+              <RefreshIcon />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -613,6 +706,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
         engine={engine}
         phase={snapshot.phase}
         finishedMs={snapshot.finishedMs}
+        inspectionStartedAt={snapshot.inspectionStartedAt}
         colorClass={colorClass}
         hint={hint}
         showHints={showHints}
