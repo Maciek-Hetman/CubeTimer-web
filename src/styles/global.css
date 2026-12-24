@@ -834,7 +834,7 @@ input[type='range']::-moz-range-thumb {
 
 .timer-display {
   font-weight: 700;
-  font-size: clamp(3.75rem, 21vw, 8.5rem);
+  font-size: clamp(3.5rem, 18.5vw, 7.5rem);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   font-stretch: 125%;
@@ -848,7 +848,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .timer-page.desktop .timer-display {
-  font-size: clamp(6rem, 11.5vw, 12.5rem);
+  font-size: clamp(5.5rem, 10vw, 11rem);
 }
 
 .timer-display:focus-visible {
