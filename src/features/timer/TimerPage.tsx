@@ -486,11 +486,15 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
         // Tabbing to the timer is keyboard navigation: bring its focus ring back.
         document.body.classList.remove('timer-keys')
       }
+      if (isFormTarget(event.target)) {
+        return
+      }
+      // Escape is a system key, so handle it before that guard (but not from form controls).
       if (event.key === 'Escape' && engine.getSnapshot().inspectionStartedAt !== null) {
         setSnapshot(engine.reset())
         return
       }
-      if (isFormTarget(event.target) || isSystemKey(event)) {
+      if (isSystemKey(event)) {
         return
       }
       if (controls === 'space' && event.code !== 'Space') {
