@@ -829,12 +829,12 @@ input[type='range']::-moz-range-thumb {
   max-width: none;
   min-height: 0;
   height: 100%;
-  padding: var(--space-4) var(--space-5) var(--space-5);
+  padding-bottom: var(--space-5);
 }
 
 .timer-display {
   font-weight: 700;
-  font-size: clamp(3.75rem, 21vw, 8.5rem);
+  font-size: clamp(3.5rem, 18.5vw, 7.5rem);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   font-stretch: 125%;
@@ -848,7 +848,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .timer-page.desktop .timer-display {
-  font-size: clamp(6rem, 11.5vw, 12.5rem);
+  font-size: clamp(5.5rem, 10vw, 11rem);
 }
 
 .timer-display:focus-visible {
@@ -907,22 +907,30 @@ body.timer-keys .timer-display:focus-visible {
   font-weight: 600;
 }
 
+/* Ruled off like the widget rails, with bare controls whose text lines up with the page's edge. */
 .timer-toolbar {
-  --event-select-width: 6.5rem;
-  --device-select-width: 8rem;
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'controls refresh'
     'scramble scramble';
-  gap: var(--space-4) var(--space-2);
-  align-items: stretch;
+  gap: var(--space-2);
+  align-items: center;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Without a header above it, the toolbar moves up into the page's top padding. */
+.app-main:not(.has-header) > .timer-page:first-child .timer-toolbar {
+  margin-top: calc(var(--safe-top) - var(--space-4));
 }
 
 .timer-toolbar-controls {
   grid-area: controls;
+  display: flex;
   justify-self: start;
-  align-items: stretch;
+  gap: var(--space-1);
+  margin-left: -0.625rem;
 }
 
 .timer-toolbar .scramble {
@@ -934,19 +942,60 @@ body.timer-keys .timer-display:focus-visible {
 .timer-toolbar-refresh {
   grid-area: refresh;
   justify-self: end;
-}
-
-.timer-toolbar .btn.icon {
-  height: auto;
+  margin-right: -0.5625rem;
 }
 
 .timer-toolbar .custom-select-container {
-  display: flex;
-  align-items: stretch;
+  width: auto;
 }
 
+/* As wide as the chosen option, so the arrow stays next to it. */
 .timer-toolbar .custom-select-trigger {
-  height: 100%;
+  field-sizing: content;
+}
+
+.timer-toolbar .custom-select-container.ghost .custom-select-trigger:hover:not(:disabled) {
+  background: var(--control);
+}
+
+.timer-toolbar .timer-event-select.small .custom-select-trigger {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.timer-device-select {
+  color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+  .timer-toolbar .custom-select-container.small .custom-select-trigger,
+  .timer-toolbar .btn.icon {
+    min-height: 2.75rem;
+  }
+
+  .timer-toolbar .btn.icon {
+    width: 2.75rem;
+    margin-right: -0.8125rem;
+  }
+}
+
+/* One row: the scramble sits level with the controls. Equal side columns keep it centered over the timer. */
+.timer-page.desktop .timer-toolbar {
+  grid-template-columns: 7rem minmax(0, 1fr) 7rem;
+  grid-template-areas: 'controls scramble refresh';
+  gap: 0;
+  align-items: start;
+  padding: var(--space-2) var(--space-5) var(--space-3);
+}
+
+.timer-page.desktop .timer-toolbar-controls {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.timer-page.desktop .timer-toolbar .scramble {
+  align-self: center;
 }
 
 .scramble {
