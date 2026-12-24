@@ -35,7 +35,7 @@ Timers differ in what they report, and the app copes with each:
 
 A solve is dropped if the timer is reset mid-solve or its signal is lost for more than a second.
 
-Supported events: 2x2, 3x3, 4x4, 5x5, Megaminx, and Pyraminx. Switch events from the timer. Each event keeps its own current session.
+Supported events: 2x2, 3x3, 4x4, 5x5, Megaminx, Pyraminx, and Square-1. Switch events from the timer. Each event keeps its own current session.
 
 Turn on **Settings → Timer → Focus mode** to hide the scramble, event and timing-device pickers, averages, recent times, and desktop widgets while a solve is in progress. On viewports narrower than 1200px the timer uses a compact mobile layout; at 1200px and above the desktop widget dashboard appears.
 

@@ -353,6 +353,7 @@ describe('StatsPage', () => {
       '5x5, no solves yet',
       'Megaminx, no solves yet',
       'Pyraminx, no solves yet',
+      'Square-1, no solves yet',
     ])
     await user.click(tabs[0])
 

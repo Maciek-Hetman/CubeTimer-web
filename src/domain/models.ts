@@ -1,4 +1,4 @@
-export const EVENTS = ['2x2', '3x3', '4x4', '5x5', 'megaminx', 'pyraminx'] as const
+export const EVENTS = ['2x2', '3x3', '4x4', '5x5', 'megaminx', 'pyraminx', 'square1'] as const
 export type CubeEvent = (typeof EVENTS)[number]
 
 const PENALTIES = ['none', 'plus_two', 'dnf'] as const
@@ -184,6 +184,8 @@ export function eventLabel(event: CubeEvent): string {
       return 'Megaminx'
     case 'pyraminx':
       return 'Pyraminx'
+    case 'square1':
+      return 'Square-1'
     default:
       return event
   }

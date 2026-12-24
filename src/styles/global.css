@@ -1023,6 +1023,7 @@ body.timer-keys .timer-display:focus-visible {
 }
 
 .scramble-move {
+  word-spacing: normal;
   white-space: nowrap;
 }
 

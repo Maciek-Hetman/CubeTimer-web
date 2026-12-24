@@ -1,5 +1,5 @@
 import confetti from 'canvas-confetti'
-import React, { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSettings } from '../../contexts/SettingsContext'
 import { useBluetoothTimer } from '../../contexts/BluetoothTimerContext'
 import { useWiredTimer } from '../../contexts/WiredTimerContext'
@@ -35,6 +35,7 @@ import {
 } from './timerMachine'
 import { BluetoothTimerControls } from './BluetoothTimerControls'
 import { WiredTimerControls } from './WiredTimerControls'
+import { ScrambleMoves } from '../scramble/ScrambleMoves'
 import { appUpdater } from '../../app/appUpdate'
 
 function isFormTarget(target: EventTarget | null): boolean {
@@ -754,19 +755,6 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
 
 /** Megaminx and big-cube scrambles, in characters. They get smaller text. */
 const LONG_SCRAMBLE = 150
-
-/** Keeps each move whole: a line may otherwise break after a hyphen, inside Megaminx's "R--". */
-function ScrambleMoves({ scramble }: { scramble: string | null }) {
-  if (!scramble?.includes('-')) {
-    return scramble
-  }
-  return scramble.split(/\s+/).map((move, index) => (
-    <Fragment key={index}>
-      {index > 0 ? ' ' : null}
-      <span className="scramble-move">{move}</span>
-    </Fragment>
-  ))
-}
 
 function bestWithNew(prev: number | null, solve: Solve): number | null {
   const effective = effectiveTimeMs(solve)

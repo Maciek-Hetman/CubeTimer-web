@@ -408,6 +408,15 @@ describe('Tier 1: Core Feature Isolation E2E Tests', () => {
       expect(pyram.length).toBeGreaterThan(5)
     })
 
+    it('generates valid Square-1 scramble', async () => {
+      const scramble = await generateScramble('square1')
+      const turns = scramble.split(' / ')
+      expect(turns.length).toBeGreaterThanOrEqual(10)
+      turns.filter(Boolean).forEach((turn) => {
+        expect(turn).toMatch(/^\(-?\d, -?\d\)( \/)?$/)
+      })
+    })
+
     it('generates new scramble on refresh button click in TimerPage', async () => {
       const user = userEvent.setup()
       renderWithApp(<TimerPage variant="mobile" />)

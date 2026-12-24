@@ -25,6 +25,7 @@ import {
   listOrphanSolves,
   listSolvesForSession,
 } from '../../data/repositories/solves'
+import { ScrambleMoves } from '../scramble/ScrambleMoves'
 import { TimingDeviceBadge } from './TimingDeviceBadge'
 import { shareSolve, type ShareResult } from './shareSolve'
 
@@ -35,6 +36,7 @@ const PUZZLE_IDS: Record<CubeEvent, string> = {
   '5x5': '5x5x5',
   megaminx: 'megaminx',
   pyraminx: 'pyraminx',
+  square1: 'square1',
 }
 
 const PAGE_SIZE = 20
@@ -442,7 +444,9 @@ export function HistoryPage() {
                     style={{ width: '100%', height: '100%' }}
                   ></twisty-player>
                 </div>
-                <div className="solve-preview-scramble">{previewSolve.scramble}</div>
+                <div className="solve-preview-scramble">
+                  <ScrambleMoves scramble={previewSolve.scramble} />
+                </div>
               </>
             )}
           </div>

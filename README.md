@@ -6,7 +6,7 @@ Responsive, offline-first cube timer. Mobile layout follows the Android CubeTime
 
 - Time solves with hold-to-start (Space, any key, or touch), scramble generation, and +2 / DNF penalties
 - Time with a Bluetooth timer (QiYi, GAN) or a wired timer plugged into an audio input (Stackmat-compatible or MoYu)
-- Track 2x2, 3x3, 4x4, 5x5, Megaminx, and Pyraminx
+- Track 2x2, 3x3, 4x4, 5x5, Megaminx, Pyraminx, and Square-1
 - Use automatic or manual sessions, and inspect stats, with widgets beside the timer on desktop
 - Time as a guest offline; sign in to sync verified accounts with CubeSync
 - View CubeSync platform metrics on `/admin` if your account has the admin role

@@ -7,6 +7,7 @@ const EVENT_IDS: Record<CubeEvent, string> = {
   '5x5': '555',
   megaminx: 'minx',
   pyraminx: 'pyram',
+  square1: 'sq1',
 }
 
 export async function generateScramble(event: CubeEvent): Promise<string> {
