@@ -9,6 +9,14 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.7.3',
+    date: '2026-12-24',
+    changes: [
+      'A cleaner timer toolbar, with the scramble at the top of the page.',
+      'Slightly smaller timer digits.',
+    ],
+  },
+  {
     version: 'v0.7.2',
     date: '2026-12-23',
     changes: [
