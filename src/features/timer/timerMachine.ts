@@ -1,10 +1,26 @@
-type TimerPhase = 'idle' | 'holding' | 'ready' | 'running' | 'finished'
+import type { Penalty } from '../../domain/models'
+
+type TimerPhase = 'idle' | 'inspecting' | 'holding' | 'ready' | 'running' | 'finished'
 
 export interface TimerSnapshot {
   phase: TimerPhase
   holdProgress: number
   elapsedMs: number
   finishedMs: number | null
+  /** Set from the start of inspection until the solve starts, including while holding. */
+  inspectionStartedAt: number | null
+  /** Earned by starting after inspection ran out. */
+  penalty: Penalty
+}
+
+export const INSPECTION_MS = 15_000
+export const INSPECTION_DNF_MS = 17_000
+
+export function inspectionPenalty(inspectedMs: number): Penalty {
+  if (inspectedMs >= INSPECTION_DNF_MS) {
+    return 'dnf'
+  }
+  return inspectedMs >= INSPECTION_MS ? 'plus_two' : 'none'
 }
 
 export const IDLE_TIMER: TimerSnapshot = {
@@ -12,6 +28,8 @@ export const IDLE_TIMER: TimerSnapshot = {
   holdProgress: 0,
   elapsedMs: 0,
   finishedMs: null,
+  inspectionStartedAt: null,
+  penalty: 'none',
 }
 
 export interface TimerEngine {
@@ -22,10 +40,13 @@ export interface TimerEngine {
   complete(durationMs: number): TimerSnapshot
   press(now: number): TimerSnapshot
   release(now: number): TimerSnapshot
+  /** Drops a hold; an inspection in progress carries on. */
   cancel(): TimerSnapshot
   tick(now: number): TimerSnapshot
   reset(): TimerSnapshot
   setHoldDelay?(ms: number): void
+  /** With inspection on, the first press starts the countdown and the next one holds to start. */
+  setInspection(enabled: boolean): void
 }
 
 export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
@@ -36,9 +57,12 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
   let holdProgress = 0
   let elapsedMs = 0
   let finishedMs: number | null = null
+  let inspectionEnabled = false
+  let inspectionStartedAt: number | null = null
+  let penalty: Penalty = 'none'
 
   function snapshot(): TimerSnapshot {
-    return { phase, holdProgress, elapsedMs, finishedMs }
+    return { phase, holdProgress, elapsedMs, finishedMs, inspectionStartedAt, penalty }
   }
 
   function holdDurationMs(): number {
@@ -56,6 +80,8 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
   function beginRun(now: number): void {
     phase = 'running'
     runStartedAt = normalizeTime(now)
+    penalty = inspectionStartedAt === null ? 'none' : inspectionPenalty(runStartedAt - inspectionStartedAt)
+    inspectionStartedAt = null
     elapsedMs = 0
     finishedMs = null
     holdProgress = 1
@@ -78,6 +104,11 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
       return
     }
     phase = 'holding'
+  }
+
+  function dropHold(): void {
+    phase = inspectionStartedAt === null ? 'idle' : 'inspecting'
+    holdProgress = 0
   }
 
   return {
@@ -103,19 +134,25 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
       return snapshot()
     },
     press(now) {
-      if (phase === 'idle') {
-        startHold(now)
-        return snapshot()
-      }
       if (phase === 'running') {
         finishRun(now)
         return snapshot()
       }
-      if (phase === 'finished') {
+      if (phase === 'inspecting') {
         startHold(now)
+        return snapshot()
+      }
+      if (phase === 'idle' || phase === 'finished') {
         elapsedMs = 0
         finishedMs = null
-        return snapshot()
+        penalty = 'none'
+        if (inspectionEnabled) {
+          phase = 'inspecting'
+          holdProgress = 0
+          inspectionStartedAt = normalizeTime(now)
+        } else {
+          startHold(now)
+        }
       }
       return snapshot()
     },
@@ -126,8 +163,7 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
         if (holdMs === 0 || t - holdStartedAt >= holdMs) {
           beginRun(t)
         } else {
-          phase = 'idle'
-          holdProgress = 0
+          dropHold()
         }
         return snapshot()
       }
@@ -139,9 +175,7 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
     },
     cancel() {
       if (phase === 'holding' || phase === 'ready') {
-        phase = 'idle'
-        holdProgress = 0
-        return snapshot()
+        dropHold()
       }
       return snapshot()
     },
@@ -172,14 +206,19 @@ export function createTimerEngine(getHoldMs?: () => number): TimerEngine {
       holdProgress = 0
       elapsedMs = 0
       finishedMs = null
+      inspectionStartedAt = null
+      penalty = 'none'
       return snapshot()
     },
     setHoldDelay(ms: number) {
       holdMsValue = ms
     },
+    setInspection(enabled) {
+      inspectionEnabled = enabled
+    },
   }
 }
 
 export function isTimerBusy(phase: TimerPhase): boolean {
-  return phase === 'holding' || phase === 'ready' || phase === 'running'
+  return phase === 'inspecting' || phase === 'holding' || phase === 'ready' || phase === 'running'
 }

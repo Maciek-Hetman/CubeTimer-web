@@ -440,6 +440,62 @@ describe('TimerPage', () => {
     await waitFor(() => expect(timerHint()).toHaveTextContent(/Tap or press any key to stop/i))
     expect(document.body).not.toHaveClass('focus-mode')
     fireEvent.keyDown(window, { code: 'Space', key: ' ' })
+    // Let the save finish, so it doesn't land in the next test.
+    expect(await screen.findByText(/Saved /i, { selector: '.toast' })).toBeInTheDocument()
+  })
+
+  describe('with inspection on', () => {
+    const press = () => {
+      fireEvent.keyDown(window, { code: 'Space', key: ' ' })
+      fireEvent.keyUp(window, { code: 'Space', key: ' ' })
+    }
+
+    async function startInspection() {
+      const ownerId = await ensureGuestOwner()
+      const settings = await getOrCreateSettings(ownerId)
+      await db.settings.put({ ...settings, timerStartDelayMs: 0, inspection: true, focusMode: true })
+      renderTimer()
+      await waitFor(() => expect(timerHint()).toHaveTextContent(/^Tap or press any key to inspect$/))
+      press()
+      expect(timerHint()).toHaveTextContent(/^Hold any key or tap and hold to start$/)
+      expect(screen.getByRole('button', { name: 'Timer' })).toHaveTextContent(/^15/)
+    }
+
+    it('cancels from the toolbar or with Escape, without saving', async () => {
+      await startInspection()
+      expect(document.body).not.toHaveClass('focus-mode')
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel inspection' }))
+      expect(timerHint()).toHaveTextContent(/to inspect$/)
+      press()
+      fireEvent.keyDown(window, { code: 'Escape', key: 'Escape' })
+      expect(timerHint()).toHaveTextContent(/to inspect$/)
+      expect(screen.getByRole('button', { name: 'New scramble' })).toBeInTheDocument()
+      expect(await db.solves.count()).toBe(0)
+    })
+
+    it.each([
+      [0, 'none', /Saved \d/],
+      [15_500, 'plus_two', /Saved .*\+$/],
+      [17_500, 'dnf', /Saved DNF/],
+    ] as const)('saves a solve started %i ms into inspection as %s', async (inspectedMs, penalty, message) => {
+      const now = performance.now.bind(performance)
+      let skippedMs = 0
+      const clock = vi.spyOn(performance, 'now').mockImplementation(() => now() + skippedMs)
+      // Undated events make the timer read the mocked clock.
+      const stamp = vi.spyOn(Event.prototype, 'timeStamp', 'get').mockReturnValue(0)
+      try {
+        await startInspection()
+        skippedMs = inspectedMs
+        press()
+        expect(timerHint()).toHaveTextContent(/to stop$/)
+        press()
+        expect(await screen.findByText(message, { selector: '.toast' })).toBeInTheDocument()
+        expect(await db.solves.toArray()).toMatchObject([{ penalty }])
+      } finally {
+        clock.mockRestore()
+        stamp.mockRestore()
+      }
+    })
   })
 
   it('hides timer hints when showTimerHints is false', async () => {

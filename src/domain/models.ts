@@ -122,6 +122,8 @@ export interface AppSettings {
   event: CubeEvent
   inactivityGapMinutes: number
   timerStartDelayMs: number
+  /** WCA inspection: a 15-second countdown before the solve, for keyboard and touch timing. */
+  inspection: boolean
   timerDisplayMode: TimerDisplayMode
   showTimerHints: boolean
   /** Hide everything but the timer (toolbar, scramble, widgets, stats) while a solve is in progress. */
@@ -142,6 +144,7 @@ export const DEFAULT_SETTINGS: Omit<AppSettings, 'ownerId'> = {
   event: '3x3',
   inactivityGapMinutes: 60,
   timerStartDelayMs: 500,
+  inspection: false,
   timerDisplayMode: 'show',
   showTimerHints: true,
   focusMode: false,

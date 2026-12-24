@@ -112,6 +112,11 @@ describe('SettingsPage', () => {
     expect(showHintsSwitch).toBeChecked()
     await user.click(showHintsSwitch)
     expect(mocks.updateSettings).toHaveBeenCalledWith({ showTimerHints: false })
+
+    const inspectionSwitch = screen.getByRole('checkbox', { name: /^Inspection/ })
+    expect(inspectionSwitch).not.toBeChecked()
+    await user.click(inspectionSwitch)
+    expect(mocks.updateSettings).toHaveBeenCalledWith({ inspection: true })
   })
 
   it('switches the theme', async () => {

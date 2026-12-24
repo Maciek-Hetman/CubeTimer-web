@@ -68,4 +68,52 @@ describe('timer machine', () => {
     expect(engine.tick(500).phase).toBe('ready')
     expect(engine.cancel().phase).toBe('idle')
   })
+
+  describe('inspection', () => {
+    function inspecting() {
+      const engine = createTimerEngine(() => 500)
+      engine.setInspection(true)
+      expect(engine.press(1000)).toMatchObject({ phase: 'inspecting', inspectionStartedAt: 1000 })
+      expect(engine.release(1050).phase).toBe('inspecting')
+      return engine
+    }
+
+    it.each([
+      [15_999, 'none'],
+      [16_000, 'plus_two'],
+      [17_999, 'plus_two'],
+      [18_000, 'dnf'],
+    ] as const)('starting at %i ms gives penalty %s', (startAt, penalty) => {
+      const engine = inspecting()
+      engine.press(startAt - 600)
+      expect(engine.release(startAt)).toMatchObject({ phase: 'running', inspectionStartedAt: null, penalty })
+      expect(engine.press(startAt + 9000)).toMatchObject({ phase: 'finished', finishedMs: 9000, penalty })
+    })
+
+    it('carries on when a hold is released early or cancelled', () => {
+      const engine = inspecting()
+      engine.press(5000)
+      expect(engine.release(5100)).toMatchObject({ phase: 'inspecting', inspectionStartedAt: 1000 })
+      engine.press(6000)
+      expect(engine.cancel()).toMatchObject({ phase: 'inspecting', inspectionStartedAt: 1000 })
+    })
+
+    it('starts over after a finished solve, without the old penalty', () => {
+      const engine = inspecting()
+      engine.press(20_000)
+      engine.release(21_000)
+      engine.press(30_000)
+      expect(engine.press(40_000)).toMatchObject({
+        phase: 'inspecting',
+        inspectionStartedAt: 40_000,
+        finishedMs: null,
+        penalty: 'none',
+      })
+    })
+
+    it('goes back to idle on reset', () => {
+      const engine = inspecting()
+      expect(engine.reset()).toMatchObject({ phase: 'idle', inspectionStartedAt: null })
+    })
+  })
 })

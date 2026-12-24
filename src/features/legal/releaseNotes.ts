@@ -9,6 +9,14 @@ export interface Release {
 /** Newest first. Add an entry here before pushing a new version tag. */
 export const RELEASES: Release[] = [
   {
+    version: 'v0.8.0',
+    date: '2026-12-24',
+    changes: [
+      'Optional 15-second inspection for keyboard and touch timing, with +2 and DNF for late starts. Turn it on in Settings.',
+      'A wider scramble on desktop, so it wraps less often.',
+    ],
+  },
+  {
     version: 'v0.7.3',
     date: '2026-12-24',
     changes: [

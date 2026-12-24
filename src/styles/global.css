@@ -979,12 +979,15 @@ body.timer-keys .timer-display:focus-visible {
   }
 }
 
-/* One row: the scramble sits level with the controls. Equal side columns keep it centered over the timer. */
+.timer-page.desktop .timer-toolbar-wrap {
+  container-type: inline-size;
+}
+
+/* One row. The scramble gets all the width it needs; what's left is shared so it stays centered over the timer. */
 .timer-page.desktop .timer-toolbar {
-  grid-template-columns: 7rem minmax(0, 1fr) 7rem;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   grid-template-areas: 'controls scramble refresh';
   gap: 0;
-  align-items: start;
   padding: var(--space-2) var(--space-5) var(--space-3);
 }
 
@@ -992,10 +995,6 @@ body.timer-keys .timer-display:focus-visible {
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-}
-
-.timer-page.desktop .timer-toolbar .scramble {
-  align-self: center;
 }
 
 .scramble {
@@ -1027,9 +1026,10 @@ body.timer-keys .timer-display:focus-visible {
   white-space: nowrap;
 }
 
+/* Shrinks a little on narrower screens, so a 3x3 scramble (up to about 34em) stays on one line next to the controls. */
 .timer-page.desktop .scramble {
-  max-width: 48rem;
-  font-size: 1.5rem;
+  max-width: 64rem;
+  font-size: clamp(1.25rem, (100cqi - 11rem) / 34, 1.5rem);
 }
 
 .timer-page.desktop .scramble.long {
