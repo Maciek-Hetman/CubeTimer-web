@@ -550,18 +550,21 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
 
       <div className="timer-toolbar-wrap focus-hide">
         <div className="timer-toolbar">
-          <div className="row timer-toolbar-controls">
+          <div className="timer-toolbar-controls">
             <Select
+              variant="ghost"
               size="small"
+              className="timer-event-select"
               aria-label="Event"
               value={settings.event}
               disabled={isSolvingOrPreparing}
               onChange={(val) => void setEvent(val as CubeEvent)}
-              style={{ width: 'var(--event-select-width)' }}
               options={EVENTS.map((item) => ({ value: item, label: eventLabel(item) }))}
             />
             <Select
+              variant="ghost"
               size="small"
+              className="timer-device-select"
               aria-label="Timing device"
               value={useExternalTimer ? externalConnection : 'keyboard'}
               disabled={isSolvingOrPreparing}
@@ -572,7 +575,6 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
                     : { timingDevice: 'external_timer', externalTimer: val as ExternalTimerConnection },
                 )
               }
-              style={{ width: 'var(--device-select-width)' }}
               options={[
                 { value: 'keyboard', label: variant === 'desktop' ? 'Keyboard' : 'Touch' },
                 { value: 'bluetooth', label: 'Bluetooth' },
@@ -591,6 +593,7 @@ export function TimerPage({ variant = 'mobile' }: { variant?: 'mobile' | 'deskto
           </span>
           <Button
             type="button"
+            variant="ghost"
             className="icon timer-toolbar-refresh"
             disabled={isSolvingOrPreparing}
             aria-label={scrambleState === 'error' ? 'Retry' : 'New scramble'}
