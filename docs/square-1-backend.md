@@ -1,8 +1,6 @@
 # Square-1: what CubeSync needs
 
-The web app now has a `square1` event. CubeSync still rejects it with `event is not supported`, so the server change must be live before the web app is deployed.
-
-Checked against `Maciek-Hetman/cubesync` at `7d0f4b6`. The change has not been made or tested there.
+The web app has a `square1` event. CubeSync accepts it since `v1.0.2`, deployed on 2026-12-26. Older versions reject it with `event is not supported`. Android has no Square-1 mode yet.
 
 ## Contract
 
@@ -10,7 +8,7 @@ Checked against `Maciek-Hetman/cubesync` at `7d0f4b6`. The change has not been m
 - Scrambles are WCA notation, about 100–130 characters: `(-2, 3) / (5, 2) / (-3, 0) /`. They may end in `/`. They fit the existing 4096-byte limit.
 - `openapi/cubesync.yaml` in this repository already lists `square1`.
 
-## Changes in cubesync
+## Changes made in cubesync
 
 1. `src/sync/mutations.ts`: add `"square1"` to `EVENTS`. Sessions and solves share this list.
 2. `api/openapi.yaml`: add `square1` to the `Event` enum.
@@ -20,10 +18,6 @@ Checked against `Maciek-Hetman/cubesync` at `7d0f4b6`. The change has not been m
 
 No migration is needed: the `event` columns are plain `TEXT` without a `CHECK`. `/v1/stats?event=square1` needs no change either, because it filters by whatever value it is given.
 
-## Rollout
+## Android
 
-1. **Android** (`Maciek-Hetman/CubeTimer`): add a Square-1 mode. Until then `CubeTypeConverters.toMode` shows unknown events as 3x3, so synced Square-1 solves would appear among a user's 3x3 times.
-2. **CubeSync**: the changes above.
-3. **Web**: deploy.
-
-If the web app goes first, rejected solves stay on the device and are listed as rejected changes on the Account page. **Retry** there sends them again under new mutation ids, so the server's recorded rejections don't block them.
+`Maciek-Hetman/CubeTimer` still needs a Square-1 mode. Until then `CubeTypeConverters.toMode` shows unknown events as 3x3, so synced Square-1 solves appear among a user's 3x3 times. The app keeps their stored event, so no data is lost.
