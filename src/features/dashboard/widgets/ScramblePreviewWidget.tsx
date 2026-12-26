@@ -10,6 +10,7 @@ const PUZZLE_IDS: Record<CubeEvent, string> = {
   '5x5': '5x5x5',
   megaminx: 'megaminx',
   pyraminx: 'pyraminx',
+  square1: 'square1',
 }
 
 export function ScramblePreviewWidget() {

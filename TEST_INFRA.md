@@ -35,7 +35,7 @@ Verifies each speedcubing functional domain in isolation:
 1. **Timer Operations**: Spacebar hold-to-start timing cycle (`idle` -> `holding` -> `ready` -> `running` -> `finished`), hold progress bar, release trigger, auto-stop on key press/tap, system key suppression.
 2. **Inspection & Hold Preparation**: Hold start delay configuration (`timerStartDelayMs`), hold cancellation upon premature release, pointer capture cancellation, hint visibility toggle (`showTimerHints`).
 3. **Penalty Management**: Application and toggling of `+2` (+2000ms duration penalty), `DNF` (Did Not Finish, effective time null), penalty reversal to `none`, and formatted string representations (`12.34+`, `DNF`).
-4. **Scramble Generation & Validation**: Scramble generation and move syntax validation across all supported events (`3x3`, `2x2`, `4x4`, `5x5`, `megaminx`, `pyraminx`), scramble reloading, and error recovery states.
+4. **Scramble Generation & Validation**: Scramble generation and move syntax validation across all supported events (`3x3`, `2x2`, `4x4`, `5x5`, `megaminx`, `pyraminx`, `square1`), scramble reloading, and error recovery states.
 5. **Session Management**: Session creation, session switching across events, session renaming, cascade session deletion (with associated solves), and automatic vs manual session modes.
 6. **WCA Statistics & Averages**: Accurate computation of Best Single, Worst Single, Session Mean, Standard Deviation, Ao5 (trimmed mean of 5), and Ao12 (trimmed mean of 12) conforming to WCA trimming regulations.
 
